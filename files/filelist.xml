@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentpackage name="Barotrauma 3D Example Extension" corepackage="false" gameversion="1.15.33.2" modversion="1.0.0">
+  <Item file="%ModDir%/Items/ExampleItems.xml" />
+</contentpackage>

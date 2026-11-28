@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Barotrauma 3D extension manifest (docs/extending.md). Optional: models in Barotrauma3D/Models are found without it.
+  Use it for items you can't add attributes to (vanilla or another mod's), prop mappings, creatures and setting defaults.
+  Entries here win over b3d_* attributes; a mod later in the load order wins over earlier ones.
+  Paths are relative to this mod's folder, or start with %ModDir%/.
+-->
+<Barotrauma3D version="1">
+  <!-- Draw an item with a piece from a Props GLB (a mesh object name). Here a stock Barotrauma 3D piece. -->
+  <Prop item="b3dexample_cabinet" piece="MediumSteelCabinet" />
+
+  <!-- Other entries, for reference:
+
+  Replace a vanilla item's model, and fine-tune the fit (scale about its centre, offset in metres x,y,z):
+  <Item identifier="crowbar" model="Barotrauma3D/Models/MyCrowbar.glb" scale="1" offset="0,0,0" />
+
+  Keep an item's flat sprite (sprite="true"), or use a model for one of the tools that keep theirs (sprite="false"):
+  <Item identifier="wrench" sprite="false" />
+
+  A creature model built like Barotrauma 3D's (bones L<id>_<Name> after the ragdoll limb ids; see docs/character-models.md):
+  <Creature species="Mycreature" model="Barotrauma3D/Models/Creatures/Mycreature.glb" />
+
+  A new default for a Mod Settings value (the player's own choice still wins once they change it).
+  Names are the setting names in Barotrauma 3D's RenderSettings, e.g. VolumetricAirDensity, GlowLayerBrightness:
+  <Setting name="VolumetricAirDensity" value="0.12" />
+  -->
+</Barotrauma3D>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Three example items, each showing one way to give an item a Barotrauma 3D model (docs/extending.md).
+  They are variants of vanilla items, so they need no sprites or texts of their own. Spawn them with
+    spawnitem b3dexample_attributecrate inventory
+    spawnitem b3dexample_conventioncrate inventory
+    spawnitem b3dexample_cabinet cursor
+  The b3d_* attributes are ignored by the game itself, so this file also loads fine without Barotrauma 3D.
+-->
+<Items>
+  <!-- 1. Attributes on the item: b3d_model points at a GLB, b3d_scale/b3d_offset tweak the fit. -->
+  <Item identifier="b3dexample_attributecrate" variantof="explosivecrate" nameidentifier="explosivecrate"
+        b3d_model="%ModDir%/Barotrauma3D/Models/ExampleCrate.glb" b3d_scale="1.05" b3d_offset="0,0.01" />
+
+  <!-- 2. Convention: Barotrauma3D/Models/Items/<identifier>/<identifier>.glb is found with no attributes at all. -->
+  <Item identifier="b3dexample_conventioncrate" variantof="metalcrate" nameidentifier="metalcrate" />
+
+  <!-- 3. A prop piece: the manifest (Barotrauma3D/Barotrauma3D.xml) maps this cabinet to a stock prop piece.
+       b3d_prop="MediumSteelCabinet" here would do the same. -->
+  <Item identifier="b3dexample_cabinet" variantof="steelcabinet" nameidentifier="steelcabinet" />
+</Items>

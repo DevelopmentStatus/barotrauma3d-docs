@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barotrauma 3D C# API</title>
+<meta name="description" content="Reference for Barotrauma 3D's ExtensionApi and ViewApi, for code mods.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Barotrauma <span>3D</span> Modding</a>
+  <nav>
+    <a href="./">Guide</a>
+    <a href="api.html" aria-current="page">C# API</a>
+    <a href="files/">Downloads</a>
+  </nav>
+</header>
+
+<div class="layout">
+<aside class="toc">
+  <p>On this page</p>
+  <ul>
+    <li><a href="#binding">Binding without a reference</a></li>
+    <li><a href="#extensionapi">ExtensionApi</a>
+      <ul>
+        <li><a href="#ext-constants">Constants</a></li>
+        <li><a href="#ext-register">Registering models</a></li>
+        <li><a href="#ext-other">Reload and queries</a></li>
+      </ul>
+    </li>
+    <li><a href="#viewapi">ViewApi</a></li>
+    <li><a href="#versioning">Versioning</a></li>
+  </ul>
+</aside>
+
+<main>
+<section>
+  <h1>C# API reference</h1>
+  <p class="lead">Barotrauma 3D has two public static classes for code mods in the <code>Barotrauma3D.Workshop</code> assembly. <code>ExtensionApi</code> registers models. <code>ViewApi</code> drives the 3D camera.</p>
+</section>
+
+<section id="binding">
+  <h2>Binding without a reference</h2>
+  <p>Find the types by name at run time. Then your mod needs no build reference to Barotrauma 3D, and it still loads when Barotrauma 3D isn't enabled. Check <code>Version</code> before you call anything.</p>
+<pre><code>using System.Reflection;
+
+static class Barotrauma3D
+{
+    static Type? Find(string typeName, int version) =&gt;
+        // The game's plugin loader can list an older copy after a reload, so take the newest.
+        AppDomain.CurrentDomain.GetAssemblies().Reverse()
+            .Where(a =&gt; a.GetName().Name == "Barotrauma3D.Workshop")
+            .Select(a =&gt; a.GetType("Barotrauma3D.Workshop." + typeName))
+            .FirstOrDefault(t =&gt; t is not null &amp;&amp;
+                (int)t.GetField("Version")!.GetRawConstantValue()! == version);
+
+    public static void SetItemModel(string id, string glb, float scale = 1f)
+    {
+        Type? api = Find("ExtensionApi", 1);
+        api?.GetMethod("SetItemModel")?.Invoke(null, [id, glb, scale, 0f, 0f, 0f]);
+    }
+}</code></pre>
+  <div class="note"><p>Reflection doesn't fill in optional parameters. Pass every argument, as above.</p></div>
+</section>
+
+<section id="extensionapi">
+  <h2>ExtensionApi</h2>
+  <p><code>Barotrauma3D.Workshop.ExtensionApi</code>. Registrations win over files and XML from every mod. They last until the game unloads Barotrauma 3D, and they survive reloads. Paths must be absolute. Each registration schedules a reload, and several in a row cost only one. Registrations made before the renderer starts are kept, so your plugin's <code>Init</code> is a fine place for them.</p>
+
+  <h3 id="ext-constants">Constants</h3>
+  <div class="member">
+    <h3>const int Version = 1</h3>
+    <p>API version. It goes up only when a member changes or is removed. Added members keep it.</p>
+  </div>
+  <div class="member">
+    <h3>const int ManifestVersion</h3>
+    <p>The manifest version this build reads (<code>&lt;Barotrauma3D version="..."&gt;</code>). Currently 1.</p>
+  </div>
+
+  <h3 id="ext-register">Registering models</h3>
+  <div class="member">
+    <h3>void AddModelFolder(string name, string modelsFolder)</h3>
+    <p>Adds a models folder laid out like the <a href="./#folders">folder convention</a> (<code>Characters</code>, <code>Items</code>, <code>Props</code>). It is searched before the folders of the other mods.</p>
+    <dl>
+      <dt>name</dt><dd>Label shown in <code>b3d extensions</code> and in the log.</dd>
+      <dt>modelsFolder</dt><dd>The <code>Models</code> folder itself. A missing folder is reported as a problem.</dd>
+    </dl>
+  </div>
+  <div class="member">
+    <h3>void SetItemModel(string identifier, string glbPath, float scale = 1, float offsetX = 0, float offsetY = 0, float offsetZ = 0)</h3>
+    <p>Uses <code>glbPath</code> as the item's model, and draws it as a model even if the item normally keeps its sprite.</p>
+    <dl>
+      <dt>scale</dt><dd>Size multiplier about the item's centre, applied after the model is fitted to the sprite.</dd>
+      <dt>offsetX, offsetY, offsetZ</dt><dd>Metres, applied after fitting: x right, y up, z toward the viewer.</dd>
+    </dl>
+  </div>
+  <div class="member">
+    <h3>void SetItemUsesSprite(string identifier, bool sprite)</h3>
+    <p><code>true</code> keeps the item's flat sprite instead of a 3D model. <code>false</code> uses a model even for the tools that keep their sprite by default.</p>
+  </div>
+  <div class="member">
+    <h3>void SetPropPiece(string itemIdentifier, string pieceName)</h3>
+    <p>Draws the item with a prop piece, a mesh object name in any loaded Props GLB.</p>
+  </div>
+  <div class="member">
+    <h3>void SetCreatureModel(string species, string glbPath)</h3>
+    <p>Uses <code>glbPath</code> for a creature species. Build it like the stock creatures, with the same bone naming. LOD files (<code>_LOD1</code>..<code>_LOD3</code>) are picked up from beside it.</p>
+  </div>
+  <div class="member">
+    <h3>void SetSettingDefault(string settingName, float value)</h3>
+    <p>A new default for a Mod Settings value, like a manifest <code>&lt;Setting&gt;</code>. The player's own value wins once they change the setting. For on/off settings, pass 1 or 0.</p>
+  </div>
+
+  <h3 id="ext-other">Reload and queries</h3>
+  <div class="member">
+    <h3>void Reload()</h3>
+    <p>Rescans all mods and drops the loaded models. They load again on the next 3D frame. Registrations are applied again on their own.</p>
+  </div>
+  <div class="member">
+    <h3>bool HasItemModel(string identifier)</h3>
+    <p>Whether any source gives the item a model: a GLB, a prop mapping, or one of Barotrauma 3D's prop pieces.</p>
+  </div>
+  <div class="member">
+    <h3>event Action? Reloaded</h3>
+    <p>Raised after every reload, once the new sources are in place, on the thread that started the reload.</p>
+  </div>
+  <div class="member">
+    <h3>IReadOnlyList&lt;string&gt; Describe()</h3>
+    <p>Lines describing every source, every mod entry, and every problem found, for your own diagnostics.</p>
+  </div>
+</section>
+
+<section id="viewapi">
+  <h2>ViewApi</h2>
+  <p><code>Barotrauma3D.Workshop.ViewApi</code> controls the 3D camera, for mods such as auto-play or spectator tools. Characters are passed as <code>object</code> so you need no build reference. Pass a <code>Barotrauma.Character</code>. Members do nothing until the renderer is ready.</p>
+  <div class="member">
+    <h3>const int Version = 1</h3>
+    <p>API version, with the same rule as <code>ExtensionApi.Version</code>.</p>
+  </div>
+  <div class="member">
+    <h3>bool IsReady { get; }</h3>
+    <p>The 3D renderer is installed.</p>
+  </div>
+  <div class="member">
+    <h3>bool IsSpectating { get; }</h3>
+    <p>The 3D camera is following a character other than <code>Character.Controlled</code>.</p>
+  </div>
+  <div class="member">
+    <h3>bool MoveDown()</h3>
+    <p>One of Barotrauma 3D's movement keys (forward, backward, strafe) is held. Useful for handing control back to the player.</p>
+  </div>
+  <div class="member">
+    <h3>void StartSpectating(object character)</h3>
+    <p>Switches to 3D and follows <code>character</code> in third person.</p>
+  </div>
+  <div class="member">
+    <h3>void FollowSpectatorTarget(object character)</h3>
+    <p>Keeps spectating, now following <code>character</code>.</p>
+  </div>
+  <div class="member">
+    <h3>void StopSpectating(bool keepView)</h3>
+    <p>Stops spectating. <code>keepView</code> keeps the current first- or third-person view instead of the one used before spectating.</p>
+  </div>
+</section>
+
+<section id="versioning">
+  <h2>Versioning</h2>
+  <ul>
+    <li><code>Version</code> goes up only when a member changes or is removed. If you check for <code>Version == 1</code>, your mod stops binding rather than calling something that changed.</li>
+    <li>New members can appear without a version change. Check for them with <code>GetMethod(...) is not null</code>.</li>
+    <li>Not in the API yet: custom draw code (your own shaders or meshes drawn each frame).</li>
+  </ul>
+</section>
+
+<footer>Barotrauma 3D is a fan mod for Barotrauma and is not affiliated with its developers.</footer>
+</main>
+</div>
+</body>
+</html>

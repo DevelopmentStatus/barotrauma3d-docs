@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barotrauma 3D Modding Guide</title>
+<meta name="description" content="How to add or replace Barotrauma 3D models from your own Barotrauma mod: folders, b3d_ attributes, a manifest, and a C# API.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Barotrauma <span>3D</span> Modding</a>
+  <nav>
+    <a href="./" aria-current="page">Guide</a>
+    <a href="api.html">C# API</a>
+    <a href="files/">Downloads</a>
+  </nav>
+</header>
+
+<div class="layout">
+<aside class="toc">
+  <p>On this page</p>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#load-order">Load order</a></li>
+    <li><a href="#folders">1. Folder convention</a></li>
+    <li><a href="#attributes">2. b3d_ attributes</a></li>
+    <li><a href="#manifest">3. Manifest</a></li>
+    <li><a href="#api">4. C# API</a></li>
+    <li><a href="#models">Making the models</a></li>
+    <li><a href="#checking">Checking your mod</a></li>
+    <li><a href="#example">Example mod</a></li>
+    <li><a href="#limits">Known limits</a></li>
+  </ul>
+</aside>
+
+<main>
+<section id="overview">
+  <h1>Extending Barotrauma 3D</h1>
+  <p class="lead">Your mod can add 3D models, or replace Barotrauma 3D's own, without touching its files. Your mod and Barotrauma 3D stay separate packages. The player enables both, and Barotrauma 3D finds your files when a round starts.</p>
+
+  <div class="cards">
+    <div class="card"><h3><span class="num">1</span>Folders</h3><p>Drop GLBs in <code>Barotrauma3D/Models</code>. They are found by file name.</p></div>
+    <div class="card"><h3><span class="num">2</span>Attributes</h3><p><code>b3d_*</code> attributes on your own <code>&lt;Item&gt;</code> and <code>&lt;Character&gt;</code> elements.</p></div>
+    <div class="card"><h3><span class="num">3</span>Manifest</h3><p><code>Barotrauma3D.xml</code> for items you can't edit, prop mappings and setting defaults.</p></div>
+    <div class="card"><h3><span class="num">4</span>C# API</h3><p><code>ExtensionApi</code> for code mods that register models at run time.</p></div>
+  </div>
+  <p>Most mods only need the first two.</p>
+</section>
+
+<section id="load-order">
+  <h2>Load order: who wins</h2>
+  <ul>
+    <li>A mod later in the Mods tab load order wins over one earlier in the list. This is the same rule the game uses for content.</li>
+    <li>Barotrauma 3D's own models come last, so any mod can replace them.</li>
+    <li>Within one mod, a manifest entry wins over a <code>b3d_*</code> attribute, and API registrations win over both.</li>
+    <li>Items with no 3D model still draw, as an extruded version of their sprite. Nothing goes missing.</li>
+  </ul>
+</section>
+
+<section id="folders">
+  <h2>1. Folder convention</h2>
+  <p>Put your models in <code>Barotrauma3D/Models</code> inside your mod:</p>
+<pre><code>YourMod/
+  filelist.xml
+  Barotrauma3D/
+    Models/
+      Items/&lt;identifier&gt;/&lt;identifier&gt;.glb          held and placed items
+      Props/&lt;AnyName&gt;.glb                          prop pieces (doors, cabinets, machines...)
+      Characters/Human_Male.glb                    bodies, hair, beards (replaces the stock ones)
+      Characters/Outfits/Outfit_&lt;item&gt;_Male.glb    and _Female.glb: worn clothing
+      Characters/Headgear/Headgear_&lt;item&gt;_Male.glb and _Female.glb: helmets and hats
+      Characters/Creatures/&lt;Species&gt;/&lt;Species&gt;.glb plus optional &lt;Species&gt;_LOD1..3.glb</code></pre>
+  <p>A file with the same name as one of Barotrauma 3D's replaces it. A new identifier just adds a model. The files don't need to be listed in <code>filelist.xml</code>.</p>
+
+  <h3>Prop pieces</h3>
+  <p>Prop pieces are the mesh objects inside a Props GLB, addressed by object name. A Props GLB can hold any number of pieces. A piece from your mod is used for an item when:</p>
+  <ul>
+    <li>you map it with <code>b3d_prop</code>, a manifest <code>&lt;Prop&gt;</code>, or the API, or</li>
+    <li>the piece is named exactly after the item identifier (<code>mycabinet</code> for the item <code>mycabinet</code>), or</li>
+    <li>it has the same name as a stock piece (<code>SteelCabinet</code>), which replaces that piece for every item that uses it.</li>
+  </ul>
+</section>
+
+<section id="attributes">
+  <h2>2. <code>b3d_*</code> attributes</h2>
+  <p>Add these to your own <code>&lt;Item&gt;</code> element. The game ignores attributes it doesn't know, so your mod still loads fine for players without Barotrauma 3D.</p>
+<pre><code>&lt;Item identifier="mycrate" ...
+      b3d_model="%ModDir%/Barotrauma3D/Models/MyCrate.glb"
+      b3d_scale="1.1"
+      b3d_offset="0,0.02" /&gt;</code></pre>
+  <div class="note"><p><strong>Don't use a child element</strong> such as <code>&lt;Barotrauma3D&gt;</code> inside the item. The game treats unknown child elements as item components and logs an error, even for players who don't have Barotrauma 3D.</p></div>
+  <table>
+    <thead><tr><th>Attribute</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>b3d_model</code></td><td>Path to the item's GLB. Use <code>%ModDir%/...</code> or a path relative to your mod folder. It can't point outside your mod.</td></tr>
+      <tr><td><code>b3d_prop</code></td><td>Draw the item with this prop piece instead (a mesh object name in any loaded Props GLB).</td></tr>
+      <tr><td><code>b3d_scale</code></td><td>Size multiplier about the item's centre, applied after the model is fitted to the sprite. Default 1.</td></tr>
+      <tr><td><code>b3d_offset</code></td><td><code>x,y</code> or <code>x,y,z</code> in metres, applied after fitting: x right, y up, z toward the viewer.</td></tr>
+      <tr><td><code>b3d_sprite</code></td><td><code>true</code> keeps the flat sprite (no model). <code>false</code> uses a model even for the tools that keep their sprite by default (wrench, screwdriver...).</td></tr>
+    </tbody>
+  </table>
+  <p>On a <code>&lt;Character&gt;</code> element, <code>b3d_model</code> names the creature's GLB.</p>
+</section>
+
+<section id="manifest">
+  <h2>3. Manifest: <code>Barotrauma3D/Barotrauma3D.xml</code></h2>
+  <p>An optional file for things you can't do with attributes.</p>
+<pre><code>&lt;Barotrauma3D version="1"&gt;
+  &lt;Item identifier="crowbar" model="Barotrauma3D/Models/MyCrowbar.glb" scale="1" offset="0,0,0" sprite="false" /&gt;
+  &lt;Prop item="mycabinet" piece="MediumSteelCabinet" /&gt;
+  &lt;Creature species="Mycreature" model="Barotrauma3D/Models/Creatures/Mycreature.glb" /&gt;
+  &lt;Setting name="VolumetricAirDensity" value="0.12" /&gt;
+&lt;/Barotrauma3D&gt;</code></pre>
+  <table>
+    <thead><tr><th>Element</th><th>Does</th></tr></thead>
+    <tbody>
+      <tr><td><code>&lt;Item&gt;</code></td><td>Same attributes as above, without the <code>b3d_</code> prefix. Works for any identifier, including vanilla items and items from other mods.</td></tr>
+      <tr><td><code>&lt;Prop&gt;</code></td><td>Draws <code>item</code> with the prop piece <code>piece</code>.</td></tr>
+      <tr><td><code>&lt;Creature&gt;</code></td><td>Model for a creature <code>species</code>.</td></tr>
+      <tr><td><code>&lt;Setting&gt;</code></td><td>A new default for one of the Mod Settings values, such as <code>GlowLayerBrightness</code>, <code>UnderwaterBrightness</code> or <code>VolumetricAirDensity</code>. It applies while the player's own setting is still at Barotrauma 3D's default. Once the player changes the setting, their value wins.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Paths are relative to your mod's folder, or start with <code>%ModDir%/</code>.</li>
+    <li><code>version</code> is the manifest format. A manifest newer than the installed Barotrauma 3D is skipped, with a message asking the player to update.</li>
+    <li>Unknown elements, missing files and bad numbers are reported (see <a href="#checking">Checking your mod</a>) and skipped. They never stop the rest of the manifest from loading.</li>
+  </ul>
+</section>
+
+<section id="api">
+  <h2>4. C# API for code mods</h2>
+  <p>Code mods can register models at run time through <code>Barotrauma3D.Workshop.ExtensionApi</code>. Look the type up by name, so your mod needs no build reference to Barotrauma 3D and still loads without it:</p>
+<pre><code>// The game's plugin loader can list an older copy after a reload, so take the newest.
+Type? api = AppDomain.CurrentDomain.GetAssemblies().Reverse()
+    .Where(a =&gt; a.GetName().Name == "Barotrauma3D.Workshop")
+    .Select(a =&gt; a.GetType("Barotrauma3D.Workshop.ExtensionApi"))
+    .FirstOrDefault(t =&gt; t is not null &amp;&amp; (int)t.GetField("Version")!.GetRawConstantValue()! == 1);
+
+api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "MyItem.glb"), 1f, 0f, 0f, 0f]);</code></pre>
+  <p>Registrations made before the renderer starts are kept, so you can call the API from your plugin's <code>Init</code>. Every member is listed in the <a href="api.html">C# API reference</a>.</p>
+</section>
+
+<section id="models">
+  <h2>Making the models</h2>
+  <p>All models are binary glTF (<code>.glb</code>) with their textures embedded. In Blender, Z is up and the front faces −Y. The glTF exporter converts to Y up. The <a href="files/b3d_export.py">b3d_export.py</a> script exports the selection in the right shape and checks for the mistakes the renderer would refuse.</p>
+  <table>
+    <thead><tr><th>Kind</th><th>How to build it</th></tr></thead>
+    <tbody>
+      <tr><td>Items</td><td>One mesh, one material with an image texture. The renderer scales the model to the item's sprite, so only proportions matter. Blender X is the sprite's width, Z its height, and −Y is toward the viewer.</td></tr>
+      <tr><td>Prop pieces</td><td>Sizes in metres (sprite px × item scale × 0.01). The origin is the centre of the sprite's front on the wall plane, and the piece sticks out along −Y. Blender custom properties become glTF extras: <code>b3d_projected = 1</code> stands the piece in the room like furniture instead of on the back wall. The extras <code>depth_m</code>, <code>contents_depth_m</code>, <code>plant_plane_m</code> and <code>soil_y_m</code> work too.</td></tr>
+      <tr><td>Characters, outfits, creatures</td><td>Must share the stock rigs (bone names). Creature bones are named <code>L&lt;id&gt;_&lt;Name&gt;</code> after the ragdoll limb ids.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="checking">
+  <h2>Checking your mod</h2>
+  <p>Open the console (F3) during a round:</p>
+  <table>
+    <thead><tr><th>Command</th><th>Shows</th></tr></thead>
+    <tbody>
+      <tr><td><code>b3d extensions</code></td><td>Every model source in search order, and how many entries mods added.</td></tr>
+      <tr><td><code>b3d extensions list</code></td><td>Writes every source and entry, with the mod it came from, to <code>barotrauma3d-workshop.log</code>.</td></tr>
+      <tr><td><code>b3d extensions problems</code></td><td>Missing files, bad values and unknown manifest elements.</td></tr>
+      <tr><td><code>b3d reload</code></td><td>Rescans the mods and reloads every model without restarting. Use it while you iterate on a GLB.</td></tr>
+      <tr><td><code>b3d missing</code></td><td>Items from your enabled mods that have no model (they draw as extruded sprites), per mod, with the full list in the log.</td></tr>
+      <tr><td><code>b3d models</code>, <code>b3d props</code></td><td>What is loaded right now.</td></tr>
+    </tbody>
+  </table>
+  <p>The log also records each model as it loads, with the file it came from.</p>
+</section>
+
+<section id="example">
+  <h2>Example mod</h2>
+  <p>A minimal extension has three variant items, one per route. Download <a href="files/ExampleItems.xml">ExampleItems.xml</a> and <a href="files/Barotrauma3D.xml">Barotrauma3D.xml</a>:</p>
+<pre><code>Barotrauma 3D Example Extension/
+  filelist.xml
+  Items/ExampleItems.xml                    the three items
+  Barotrauma3D/
+    Barotrauma3D.xml                        maps b3dexample_cabinet to MediumSteelCabinet
+    Models/ExampleCrate.glb                 used by b3d_model on b3dexample_attributecrate
+    Models/Items/b3dexample_conventioncrate/b3dexample_conventioncrate.glb   found by name</code></pre>
+  <p>Enable it below Barotrauma 3D in the Mods tab, then in a round:</p>
+<pre><code>spawnitem b3dexample_attributecrate inventory
+spawnitem b3dexample_conventioncrate inventory
+spawnitem b3dexample_cabinet cursor
+b3d extensions</code></pre>
+</section>
+
+<section id="limits">
+  <h2>Known limits</h2>
+  <ul>
+    <li>A variant of an item inherits its parent's <code>b3d_model</code>, but resolves <code>%ModDir%</code> against the variant's own mod.</li>
+    <li>Custom draw code (your own shaders or meshes drawn each frame) is not in the API yet. That needs a stable rendering contract first.</li>
+  </ul>
+</section>
+
+<footer>Barotrauma 3D is a fan mod for Barotrauma and is not affiliated with its developers.</footer>
+</main>
+</div>
+</body>
+</html>
