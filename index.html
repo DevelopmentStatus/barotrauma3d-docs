@@ -17,16 +17,26 @@
   </nav>
 </header>
 
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Extending Barotrauma 3D</h1>
+    <p>Your mod can add 3D models, or replace Barotrauma 3D's own, without touching its files. Your mod and Barotrauma 3D stay separate packages. The player enables both, and Barotrauma 3D finds your files when a round starts.</p>
+    <div class="tags"><span>Barotrauma 1.15</span><span>glTF / GLB models</span><span>XML or C#</span></div>
+  </div>
+</div>
+
 <div class="layout">
 <aside class="toc">
   <p>On this page</p>
   <ul>
     <li><a href="#overview">Overview</a></li>
+    <li><a href="#basics">Barotrauma modding basics</a></li>
     <li><a href="#load-order">Load order</a></li>
     <li><a href="#folders">1. Folder convention</a></li>
     <li><a href="#attributes">2. b3d_ attributes</a></li>
     <li><a href="#manifest">3. Manifest</a></li>
     <li><a href="#api">4. C# API</a></li>
+    <li><a href="#dependency">Depending on Barotrauma 3D</a></li>
     <li><a href="#models">Making the models</a></li>
     <li><a href="#checking">Checking your mod</a></li>
     <li><a href="#example">Example mod</a></li>
@@ -36,41 +46,56 @@
 
 <main>
 <section id="overview">
-  <h1>Extending Barotrauma 3D</h1>
-  <p class="lead">Your mod can add 3D models, or replace Barotrauma 3D's own, without touching its files. Your mod and Barotrauma 3D stay separate packages. The player enables both, and Barotrauma 3D finds your files when a round starts.</p>
-
+  <h2>Four ways to hook in</h2>
   <div class="cards">
-    <div class="card"><h3><span class="num">1</span>Folders</h3><p>Drop GLBs in <code>Barotrauma3D/Models</code>. They are found by file name.</p></div>
-    <div class="card"><h3><span class="num">2</span>Attributes</h3><p><code>b3d_*</code> attributes on your own <code>&lt;Item&gt;</code> and <code>&lt;Character&gt;</code> elements.</p></div>
-    <div class="card"><h3><span class="num">3</span>Manifest</h3><p><code>Barotrauma3D.xml</code> for items you can't edit, prop mappings and setting defaults.</p></div>
-    <div class="card"><h3><span class="num">4</span>C# API</h3><p><code>ExtensionApi</code> for code mods that register models at run time.</p></div>
+    <a class="card c-teal" href="#folders"><h3><span class="num">1</span>Folders</h3><p>Drop GLBs in <code>Barotrauma3D/Models</code>. They are found by file name.</p></a>
+    <a class="card c-amber" href="#attributes"><h3><span class="num">2</span>Attributes</h3><p><code>b3d_*</code> attributes on your own <code>&lt;Item&gt;</code> and <code>&lt;Character&gt;</code> elements.</p></a>
+    <a class="card c-coral" href="#manifest"><h3><span class="num">3</span>Manifest</h3><p><code>Barotrauma3D.xml</code> for items you can't edit, prop mappings and setting defaults.</p></a>
+    <a class="card c-violet" href="#api"><h3><span class="num">4</span>C# API</h3><p><code>ExtensionApi</code> for code mods that register models at run time.</p></a>
   </div>
   <p>Most mods only need the first two.</p>
+</section>
+
+<section id="basics" class="c-kelp">
+  <h2>Barotrauma modding basics</h2>
+  <p>A Barotrauma 3D extension is an ordinary Barotrauma content package with a few extra files. If you haven't made a Barotrauma mod before, start with the official modding guide. These pages cover what this guide assumes:</p>
+  <ul class="links">
+    <li><a href="https://regalis11.github.io/BaroModDoc/"><strong>Barotrauma modding guide</strong><span>The official documentation, generated from the game's own source.</span><span class="host">regalis11.github.io/BaroModDoc</span></a></li>
+    <li><a href="https://regalis11.github.io/BaroModDoc/Intro/ContentPackages.html"><strong>Content packages</strong><span><code>filelist.xml</code>, <code>%ModDir%</code> and the LocalMods folder.</span><span class="host">BaroModDoc / Intro</span></a></li>
+    <li><a href="https://regalis11.github.io/BaroModDoc/Intro/XML.html"><strong>XML</strong><span>How the game reads its XML, with Barotrauma-specific notes.</span><span class="host">BaroModDoc / Intro</span></a></li>
+    <li><a href="https://regalis11.github.io/BaroModDoc/Intro/Overrides.html"><strong>Overrides</strong><span>Replacing vanilla items, and why load order matters.</span><span class="host">BaroModDoc / Intro</span></a></li>
+    <li><a href="https://regalis11.github.io/BaroModDoc/Intro/ContentPackageDependencies.html"><strong>Dependencies</strong><span>Requiring another mod, and placing yours above or below it.</span><span class="host">BaroModDoc / Intro</span></a></li>
+    <li><a href="https://regalis11.github.io/BaroModDoc/Intro/Publishing.html"><strong>Publishing to Steam Workshop</strong><span>Local versus Workshop mods, and mods with plugins.</span><span class="host">BaroModDoc / Intro</span></a></li>
+    <li><a href="https://regalis11.github.io/BaroModDoc/Plugins/GettingStarted.html"><strong>Plugins</strong><span>Setting up a C# plugin project, needed only for the C# API route.</span><span class="host">BaroModDoc / Plugins</span></a></li>
+    <li><a href="https://regalis11.github.io/BaroModDoc/Editors/CharacterEditor.html"><strong>Character editor</strong><span>Ragdolls and limbs, which creature models follow.</span><span class="host">BaroModDoc / Editors</span></a></li>
+    <li><a href="https://github.com/FakeFishGames/Barotrauma"><strong>Barotrauma source</strong><span>The game's source and vanilla content, for looking up item identifiers and XML.</span><span class="host">github.com/FakeFishGames</span></a></li>
+    <li><a href="https://regalis11.github.io/BaroModDoc/Misc/Troubleshooting.html"><strong>Troubleshooting</strong><span>Mods that won't enable, or changes that don't show up.</span><span class="host">BaroModDoc / Misc</span></a></li>
+  </ul>
 </section>
 
 <section id="load-order">
   <h2>Load order: who wins</h2>
   <ul>
-    <li>A mod later in the Mods tab load order wins over one earlier in the list. This is the same rule the game uses for content.</li>
-    <li>Barotrauma 3D's own models come last, so any mod can replace them.</li>
+    <li>A mod <strong>higher</strong> in the Mods tab list wins over one below it. This is the same rule the game uses for <a href="https://regalis11.github.io/BaroModDoc/Intro/Overrides.html">content overrides</a>.</li>
+    <li>Barotrauma 3D's own models always come last, so any mod can replace them. Barotrauma 3D's own position in the list doesn't matter.</li>
     <li>Within one mod, a manifest entry wins over a <code>b3d_*</code> attribute, and API registrations win over both.</li>
     <li>Items with no 3D model still draw, as an extruded version of their sprite. Nothing goes missing.</li>
   </ul>
 </section>
 
-<section id="folders">
-  <h2>1. Folder convention</h2>
+<section id="folders" class="c-teal">
+  <h2>1. Folder convention <span class="route-badge">FOLDERS</span></h2>
   <p>Put your models in <code>Barotrauma3D/Models</code> inside your mod:</p>
-<pre><code>YourMod/
-  filelist.xml
-  Barotrauma3D/
-    Models/
-      Items/&lt;identifier&gt;/&lt;identifier&gt;.glb          held and placed items
-      Props/&lt;AnyName&gt;.glb                          prop pieces (doors, cabinets, machines...)
-      Characters/Human_Male.glb                    bodies, hair, beards (replaces the stock ones)
-      Characters/Outfits/Outfit_&lt;item&gt;_Male.glb    and _Female.glb: worn clothing
-      Characters/Headgear/Headgear_&lt;item&gt;_Male.glb and _Female.glb: helmets and hats
-      Characters/Creatures/&lt;Species&gt;/&lt;Species&gt;.glb plus optional &lt;Species&gt;_LOD1..3.glb</code></pre>
+<pre class="tree" data-lang="folders"><code><span class="dir">YourMod/</span>
+  <span class="file">filelist.xml</span>
+  <span class="dir">Barotrauma3D/</span>
+    <span class="dir">Models/</span>
+      <span class="dir">Items/</span>&lt;identifier&gt;/<span class="file">&lt;identifier&gt;.glb</span>          <span class="note">held and placed items</span>
+      <span class="dir">Props/</span><span class="file">&lt;AnyName&gt;.glb</span>                          <span class="note">prop pieces (doors, cabinets, machines...)</span>
+      <span class="dir">Characters/</span><span class="file">Human_Male.glb</span>                    <span class="note">bodies, hair, beards (replaces the stock ones)</span>
+      <span class="dir">Characters/Outfits/</span><span class="file">Outfit_&lt;item&gt;_Male.glb</span>    <span class="note">and _Female.glb: worn clothing</span>
+      <span class="dir">Characters/Headgear/</span><span class="file">Headgear_&lt;item&gt;_Male.glb</span> <span class="note">and _Female.glb: helmets and hats</span>
+      <span class="dir">Characters/Creatures/</span>&lt;Species&gt;/<span class="file">&lt;Species&gt;.glb</span> <span class="note">plus optional &lt;Species&gt;_LOD1..3.glb</span></code></pre>
   <p>A file with the same name as one of Barotrauma 3D's replaces it. A new identifier just adds a model. The files don't need to be listed in <code>filelist.xml</code>.</p>
 
   <h3>Prop pieces</h3>
@@ -82,18 +107,18 @@
   </ul>
 </section>
 
-<section id="attributes">
-  <h2>2. <code>b3d_*</code> attributes</h2>
+<section id="attributes" class="c-amber">
+  <h2>2. <code>b3d_*</code> attributes <span class="route-badge">XML</span></h2>
   <p>Add these to your own <code>&lt;Item&gt;</code> element. The game ignores attributes it doesn't know, so your mod still loads fine for players without Barotrauma 3D.</p>
-<pre><code>&lt;Item identifier="mycrate" ...
+<pre data-lang="xml"><code class="language-xml">&lt;Item identifier="mycrate" category="Equipment" ...
       b3d_model="%ModDir%/Barotrauma3D/Models/MyCrate.glb"
       b3d_scale="1.1"
       b3d_offset="0,0.02" /&gt;</code></pre>
-  <div class="note"><p><strong>Don't use a child element</strong> such as <code>&lt;Barotrauma3D&gt;</code> inside the item. The game treats unknown child elements as item components and logs an error, even for players who don't have Barotrauma 3D.</p></div>
+  <div class="note warn"><p><strong>Don't use a child element</strong> such as <code>&lt;Barotrauma3D&gt;</code> inside the item. The game treats unknown child elements as item components and logs an error, even for players who don't have Barotrauma 3D.</p></div>
   <table>
     <thead><tr><th>Attribute</th><th>Meaning</th></tr></thead>
     <tbody>
-      <tr><td><code>b3d_model</code></td><td>Path to the item's GLB. Use <code>%ModDir%/...</code> or a path relative to your mod folder. It can't point outside your mod.</td></tr>
+      <tr><td><code>b3d_model</code></td><td>Path to the item's GLB. Use <code>%ModDir%/...</code> (see <a href="https://regalis11.github.io/BaroModDoc/Intro/ContentPackages.html">content packages</a>) or a path relative to your mod folder. It can't point outside your mod.</td></tr>
       <tr><td><code>b3d_prop</code></td><td>Draw the item with this prop piece instead (a mesh object name in any loaded Props GLB).</td></tr>
       <tr><td><code>b3d_scale</code></td><td>Size multiplier about the item's centre, applied after the model is fitted to the sprite. Default 1.</td></tr>
       <tr><td><code>b3d_offset</code></td><td><code>x,y</code> or <code>x,y,z</code> in metres, applied after fitting: x right, y up, z toward the viewer.</td></tr>
@@ -103,11 +128,13 @@
   <p>On a <code>&lt;Character&gt;</code> element, <code>b3d_model</code> names the creature's GLB.</p>
 </section>
 
-<section id="manifest">
-  <h2>3. Manifest: <code>Barotrauma3D/Barotrauma3D.xml</code></h2>
-  <p>An optional file for things you can't do with attributes.</p>
-<pre><code>&lt;Barotrauma3D version="1"&gt;
+<section id="manifest" class="c-coral">
+  <h2>3. Manifest <span class="route-badge">XML</span></h2>
+  <p>An optional file, <code>Barotrauma3D/Barotrauma3D.xml</code>, for things you can't do with attributes. It is not a game content file, so don't list it in <code>filelist.xml</code>.</p>
+<pre data-lang="xml"><code class="language-xml">&lt;Barotrauma3D version="1"&gt;
+  &lt;!-- Replace a vanilla item's model --&gt;
   &lt;Item identifier="crowbar" model="Barotrauma3D/Models/MyCrowbar.glb" scale="1" offset="0,0,0" sprite="false" /&gt;
+  &lt;!-- Draw an item with a prop piece --&gt;
   &lt;Prop item="mycabinet" piece="MediumSteelCabinet" /&gt;
   &lt;Creature species="Mycreature" model="Barotrauma3D/Models/Creatures/Mycreature.glb" /&gt;
   &lt;Setting name="VolumetricAirDensity" value="0.12" /&gt;
@@ -128,10 +155,10 @@
   </ul>
 </section>
 
-<section id="api">
-  <h2>4. C# API for code mods</h2>
-  <p>Code mods can register models at run time through <code>Barotrauma3D.Workshop.ExtensionApi</code>. Look the type up by name, so your mod needs no build reference to Barotrauma 3D and still loads without it:</p>
-<pre><code>// The game's plugin loader can list an older copy after a reload, so take the newest.
+<section id="api" class="c-violet">
+  <h2>4. C# API <span class="route-badge">C#</span></h2>
+  <p>Code mods can register models at run time through <code>Barotrauma3D.Workshop.ExtensionApi</code>. You need a <a href="https://regalis11.github.io/BaroModDoc/Plugins/WhatArePlugins.html">C# plugin</a> for this. Look the type up by name, so your mod needs no build reference to Barotrauma 3D and still loads without it:</p>
+<pre data-lang="c#"><code class="language-csharp">// The game's plugin loader can list an older copy after a reload, so take the newest.
 Type? api = AppDomain.CurrentDomain.GetAssemblies().Reverse()
     .Where(a =&gt; a.GetName().Name == "Barotrauma3D.Workshop")
     .Select(a =&gt; a.GetType("Barotrauma3D.Workshop.ExtensionApi"))
@@ -139,6 +166,15 @@ Type? api = AppDomain.CurrentDomain.GetAssemblies().Reverse()
 
 api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "MyItem.glb"), 1f, 0f, 0f, 0f]);</code></pre>
   <p>Registrations made before the renderer starts are kept, so you can call the API from your plugin's <code>Init</code>. Every member is listed in the <a href="api.html">C# API reference</a>.</p>
+</section>
+
+<section id="dependency" class="c-kelp">
+  <h2>Depending on Barotrauma 3D</h2>
+  <p>None of the routes above need a dependency: without Barotrauma 3D your mod still loads, and its extra files are ignored. If your mod is only 3D models and does nothing on its own, declare a <a href="https://regalis11.github.io/BaroModDoc/Intro/ContentPackageDependencies.html">dependency</a> in <code>filelist.xml</code>. The game then asks players to enable Barotrauma 3D:</p>
+<pre data-lang="xml"><code class="language-xml">&lt;contentpackage name="My 3D Crates" modversion="1.0.0" corepackage="false"&gt;
+  &lt;Dependency identifier="barotrauma3d" names="Barotrauma 3D" isoptional="false" /&gt;
+&lt;/contentpackage&gt;</code></pre>
+  <div class="note tip"><p><strong>Tip:</strong> leave out <code>order</code>. Barotrauma 3D's place in the list doesn't change which models win.</p></div>
 </section>
 
 <section id="models">
@@ -149,12 +185,12 @@ api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "My
     <tbody>
       <tr><td>Items</td><td>One mesh, one material with an image texture. The renderer scales the model to the item's sprite, so only proportions matter. Blender X is the sprite's width, Z its height, and −Y is toward the viewer.</td></tr>
       <tr><td>Prop pieces</td><td>Sizes in metres (sprite px × item scale × 0.01). The origin is the centre of the sprite's front on the wall plane, and the piece sticks out along −Y. Blender custom properties become glTF extras: <code>b3d_projected = 1</code> stands the piece in the room like furniture instead of on the back wall. The extras <code>depth_m</code>, <code>contents_depth_m</code>, <code>plant_plane_m</code> and <code>soil_y_m</code> work too.</td></tr>
-      <tr><td>Characters, outfits, creatures</td><td>Must share the stock rigs (bone names). Creature bones are named <code>L&lt;id&gt;_&lt;Name&gt;</code> after the ragdoll limb ids.</td></tr>
+      <tr><td>Characters, outfits, creatures</td><td>Must share the stock rigs (bone names). Creature bones are named <code>L&lt;id&gt;_&lt;Name&gt;</code> after the ragdoll limb ids, which you can see in the game's <a href="https://regalis11.github.io/BaroModDoc/Editors/CharacterEditor.html">character editor</a>.</td></tr>
     </tbody>
   </table>
 </section>
 
-<section id="checking">
+<section id="checking" class="c-amber">
   <h2>Checking your mod</h2>
   <p>Open the console (F3) during a round:</p>
   <table>
@@ -168,27 +204,38 @@ api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "My
       <tr><td><code>b3d models</code>, <code>b3d props</code></td><td>What is loaded right now.</td></tr>
     </tbody>
   </table>
-  <p>The log also records each model as it loads, with the file it came from.</p>
+  <p>The log also records each model as it loads, with the file it came from. For problems with the mod itself (it won't enable, or XML changes don't show up), see the game's <a href="https://regalis11.github.io/BaroModDoc/Misc/Troubleshooting.html">troubleshooting page</a>.</p>
 </section>
 
-<section id="example">
+<section id="example" class="c-teal">
   <h2>Example mod</h2>
   <p>A minimal extension has three variant items, one per route. Download <a href="files/ExampleItems.xml">ExampleItems.xml</a> and <a href="files/Barotrauma3D.xml">Barotrauma3D.xml</a>:</p>
-<pre><code>Barotrauma 3D Example Extension/
-  filelist.xml
-  Items/ExampleItems.xml                    the three items
-  Barotrauma3D/
-    Barotrauma3D.xml                        maps b3dexample_cabinet to MediumSteelCabinet
-    Models/ExampleCrate.glb                 used by b3d_model on b3dexample_attributecrate
-    Models/Items/b3dexample_conventioncrate/b3dexample_conventioncrate.glb   found by name</code></pre>
-  <p>Enable it below Barotrauma 3D in the Mods tab, then in a round:</p>
-<pre><code>spawnitem b3dexample_attributecrate inventory
+<pre class="tree" data-lang="folders"><code><span class="dir">Barotrauma 3D Example Extension/</span>
+  <span class="file">filelist.xml</span>
+  <span class="dir">Items/</span><span class="file">ExampleItems.xml</span>                    <span class="note">the three items</span>
+  <span class="dir">Barotrauma3D/</span>
+    <span class="file">Barotrauma3D.xml</span>                        <span class="note">maps b3dexample_cabinet to MediumSteelCabinet</span>
+    <span class="dir">Models/</span><span class="file">ExampleCrate.glb</span>                 <span class="note">used by b3d_model on b3dexample_attributecrate</span>
+    <span class="dir">Models/Items/b3dexample_conventioncrate/</span><span class="file">b3dexample_conventioncrate.glb</span>   <span class="note">found by name</span></code></pre>
+<pre data-lang="xml"><code class="language-xml">&lt;Items&gt;
+  &lt;!-- 1. Attributes: b3d_model points at a GLB, b3d_scale/b3d_offset tweak the fit. --&gt;
+  &lt;Item identifier="b3dexample_attributecrate" variantof="explosivecrate" nameidentifier="explosivecrate"
+        b3d_model="%ModDir%/Barotrauma3D/Models/ExampleCrate.glb" b3d_scale="1.05" b3d_offset="0,0.01" /&gt;
+
+  &lt;!-- 2. Convention: Barotrauma3D/Models/Items/&lt;identifier&gt;/&lt;identifier&gt;.glb, no attributes needed. --&gt;
+  &lt;Item identifier="b3dexample_conventioncrate" variantof="metalcrate" nameidentifier="metalcrate" /&gt;
+
+  &lt;!-- 3. A prop piece, mapped in Barotrauma3D/Barotrauma3D.xml. --&gt;
+  &lt;Item identifier="b3dexample_cabinet" variantof="steelcabinet" nameidentifier="steelcabinet" /&gt;
+&lt;/Items&gt;</code></pre>
+  <p>Enable it in the Mods tab next to Barotrauma 3D, then in a round:</p>
+<pre data-lang="console"><code>spawnitem b3dexample_attributecrate inventory
 spawnitem b3dexample_conventioncrate inventory
 spawnitem b3dexample_cabinet cursor
 b3d extensions</code></pre>
 </section>
 
-<section id="limits">
+<section id="limits" class="c-coral">
   <h2>Known limits</h2>
   <ul>
     <li>A variant of an item inherits its parent's <code>b3d_model</code>, but resolves <code>%ModDir%</code> against the variant's own mod.</li>
@@ -196,8 +243,12 @@ b3d extensions</code></pre>
   </ul>
 </section>
 
-<footer>Barotrauma 3D is a fan mod for Barotrauma and is not affiliated with its developers.</footer>
+<footer>Barotrauma 3D is a fan mod for Barotrauma and is not affiliated with its developers. Barotrauma modding documentation is linked from <a href="https://regalis11.github.io/BaroModDoc/">regalis11.github.io/BaroModDoc</a>.</footer>
 </main>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script>if (window.hljs) { hljs.highlightAll(); }</script>
 </body>
 </html>
