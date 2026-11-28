@@ -130,6 +130,7 @@ p, li { max-width: 46em; }
 .route-badge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); letter-spacing: .03em; }
 
 code { font-family: var(--mono); font-size: .88em; background: var(--accent-soft, var(--teal-soft)); color: var(--accent, var(--teal)); padding: 1px 5px; border-radius: 4px; }
+p code, li code { overflow-wrap: anywhere; }
 pre {
   position: relative;
   background: var(--code-bg);
