@@ -190,7 +190,7 @@ ${modelEntry}
     ? ""
     : `Template: save your exported GLB as ${modelPath} before enabling this package.\nThe filelist and model mapping already point to that path.\n`;
   const tuning = prop
-    ? `Prop node: ${nodeName}\nMount: ${mount}\nZ offset: ${z} m (+Z moves from back wall toward front wall)\nSprite behind foreground decor: ${overlay}\nThe renderer uses the mount and Z offset in Barotrauma3D.xml to place\nthe prop. Blender sets the shape, thickness, and origin. Face -Y, use Z\nas up, and apply transforms. For a back-wall prop, put the rear face at\nY=0 and extend along -Y. Edit the Prop mapping and run b3d reload to test\nplacement changes.`
+    ? `Prop node: ${nodeName}\nMount: ${mount}\nZ offset: ${z} m (+Z moves toward the front wall, -Z toward the back wall)\nSprite behind foreground decor: ${overlay}\nThe renderer reads the mount and Z offset from Barotrauma3D.xml. For a\nwall prop, model the rear face at Blender Y=0, extending along -Y.\nFront-wall props turn to face the room, so a negative offset moves them\naway from the front wall. Edit the Prop mapping and run b3d reload to\ntest placement changes.`
     : "Export one unskinned mesh with one base-color texture. Barotrauma 3D fits it\nto the item sprite. Tune scale or offset on the Item entry if needed.";
   const readme = `${modName}
 Target item: ${id}

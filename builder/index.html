@@ -6,9 +6,9 @@
 <title>Barotrauma 3D Model Mod Builder</title>
 <link rel="stylesheet" href="../vendor/carbon/carbon.css?v=11.121.0">
 <link rel="stylesheet" href="../style.css?v=builder-v1">
-<link rel="stylesheet" href="builder.css?v=examples-v1">
+<link rel="stylesheet" href="builder.css?v=front-wall-v1">
 <script defer src="../vendor/fflate/fflate.js"></script>
-<script defer src="builder.js?v=examples-v1"></script>
+<script defer src="builder.js?v=front-wall-v1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -59,6 +59,11 @@
           <h3>Cafeteria chair</h3>
           <p>Center <code>op_cafeteriachair</code>, move it <code>0.15</code> m toward the front wall, and keep its sprite behind décor.</p>
           <button type="button" data-example data-item="op_cafeteriachair" data-name="My 3D Cafeteria Chair" data-node="CafeteriaChair" data-mount="center" data-z="0.15" data-overlay disabled>Use Cafeteria Chair</button>
+        </article>
+        <article class="cds--tile">
+          <h3>Surveillance center</h3>
+          <p>Mount <code>surveillancecenter</code> on the front wall, which is invisible in 2D. Move it <code>0.05</code> m into the room.</p>
+          <button type="button" data-example data-item="surveillancecenter" data-name="My 3D Surveillance Center" data-node="SurveillanceCenter" data-mount="frontwall" data-z="-0.05" disabled>Use Surveillance Center</button>
         </article>
       </div>
       <p id="example-status" role="status"></p>
@@ -120,15 +125,16 @@
               <select id="mount" aria-describedby="mount-help">
                 <option value="auto">Automatic</option>
                 <option value="backwall">Back wall</option>
+                <option value="frontwall">Front wall (invisible in 2D)</option>
                 <option value="center">Room center</option>
                 <option value="ceiling">Ceiling</option>
               </select>
-              <span id="mount-help">Use <b>Automatic</b> for the default placement, <b>Back wall</b> for a generator, <b>Room center</b> for a chair, or <b>Ceiling</b> for a hanging fixture.</span>
+              <span id="mount-help">Use <b>Automatic</b> for stock placement, <b>Back wall</b> for a generator, <b>Front wall</b> for a surveillance console or ammo rack, <b>Room center</b> for a chair, or <b>Ceiling</b> for a hanging fixture.</span>
             </div>
             <div class="builder-field">
               <label for="z-offset">Z offset in metres</label>
               <input id="z-offset" type="number" step="any" value="0" aria-describedby="offset-help">
-              <span id="offset-help">The game applies this after mounting. <code>0</code> keeps the anchor, <code>0.20</code> moves 20 cm toward the front wall, and <code>-0.20</code> moves 20 cm toward the back wall.</span>
+              <span id="offset-help">The game applies this after mounting. <code>0</code> keeps the anchor. Use positive Z to move a back-wall prop into the room, or negative Z to move a front-wall prop into the room.</span>
             </div>
             <div class="builder-field">
               <label class="builder-check" for="overlay"><input id="overlay" type="checkbox" aria-describedby="overlay-help"> Keep the sprite behind foreground décor</label>
@@ -159,12 +165,18 @@
         mount="center" zoffset="0.15"
         spritebehindoverlay="true" /&gt;
 &lt;/Barotrauma3D&gt;</code></pre>
+      <h3>Front-wall surveillance center</h3>
+      <p>The renderer faces the prop into the room from the invisible wall. For a railgun shell rack, use <code>railgunshellrack</code> and export the mesh node as <code>RailgunShellRack</code> to retain its stock ammo display.</p>
+<pre data-lang="xml"><code>&lt;Barotrauma3D version="2"&gt;
+  &lt;Prop item="surveillancecenter" piece="SurveillanceCenter"
+        mount="frontwall" zoffset="-0.05" /&gt;
+&lt;/Barotrauma3D&gt;</code></pre>
     </section>
     <section id="placement">
       <h2>Place a prop in depth</h2>
-      <p><strong>Set room placement in the builder or in <code>Barotrauma3D.xml</code>.</strong> The renderer reads <code>mount</code> and <code>zoffset</code> to place the prop in the room. Blender controls the mesh's shape, thickness, and origin. To move a prop 20 cm into the room, set <code>zoffset="0.20"</code> and run <code>b3d reload</code> in the game.</p>
+      <p><strong>Set room placement in the builder or in <code>Barotrauma3D.xml</code>.</strong> The renderer reads <code>mount</code> and <code>zoffset</code> to place the prop in the room. Blender controls the mesh's shape, thickness, and origin. To move a prop 20 cm into the room, use <code>zoffset="0.20"</code> on the back wall or <code>zoffset="-0.20"</code> on the front wall, then run <code>b3d reload</code>.</p>
       <ol>
-        <li>In Blender, use metres and place the origin at the item's sprite pivot. Blender X is width, Z is height, and <strong>−Y extends toward the room</strong>. On export, that Blender −Y direction becomes <strong>+Z in Barotrauma 3D</strong>.</li>
+        <li>In Blender, use metres and place the origin at the item's sprite pivot. Blender X is width, Z is height, and <strong>−Y is the model's forward direction</strong>. On export it becomes local +Z. The front-wall mount turns the prop so its forward direction faces into the room.</li>
         <li>For a wall-mounted prop, build the rear face on Blender Y = 0 and extend the mesh along −Y. For a ceiling prop, model the mounting face at the top. The ceiling mount snaps the highest point to the nearby room ceiling.</li>
         <li>Pick an anchor and try a small Z offset. For example, back wall with <code>0.20</code> brings a chair 20 cm into the room. Room center centers the mesh in depth. Ceiling centers it in depth before applying your offset.</li>
         <li>For a chair behind glass or a panel, enable <strong>Keep the sprite behind foreground décor</strong>. The model switches to the original sprite where a foreground wall layer covers at least half its sprite bounds in the game's depth order.</li>
