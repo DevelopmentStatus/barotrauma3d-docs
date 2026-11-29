@@ -6,7 +6,7 @@
 <title>Barotrauma 3D Modding Guide</title>
 <meta name="description" content="How to add or replace Barotrauma 3D models from your own Barotrauma mod: folders, b3d_ attributes, a manifest, and a C# API.">
 <link rel="stylesheet" href="vendor/carbon/carbon.css?v=11.121.0">
-<link rel="stylesheet" href="style.css?v=carbon-v1">
+<link rel="stylesheet" href="style.css?v=builder-v1">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -17,6 +17,7 @@
       <li><a class="cds--header__menu-item" href="./" aria-current="page">Guide</a></li>
       <li><a class="cds--header__menu-item" href="api.html">C# API</a></li>
       <li><a class="cds--header__menu-item" href="files/">Downloads</a></li>
+      <li><a class="cds--header__menu-item" href="builder/">ZIP builder</a></li>
     </ul>
   </nav>
 </header>
@@ -27,7 +28,7 @@
     <p>Export your own GLBs, add them to a companion mod, and publish it to Steam Workshop. Players enable your mod alongside Barotrauma 3D.</p>
     <div class="actions">
       <a class="cds--btn cds--btn--primary" href="files/ModelStarter.zip" download>Download starter mod</a>
-      <a href="#workshop">See installation steps</a>
+      <a href="builder/">Build a model mod ZIP</a>
     </div>
   </div>
 </div>
@@ -46,6 +47,7 @@
     <li><a href="#api">4. C# API</a></li>
     <li><a href="#dependency">Depending on Barotrauma 3D</a></li>
     <li><a href="#models">Making the models</a></li>
+    <li><a href="#prop-placement">Prop placement</a></li>
     <li><a href="#checking">Checking your mod</a></li>
     <li><a href="#example">Example mod</a></li>
     <li><a href="#limits">Known limits</a></li>
@@ -55,6 +57,7 @@
 <main id="main-content" tabindex="-1">
 <section id="workshop">
   <h2>Make and publish a model mod</h2>
+  <p>Use the <a href="builder/">ZIP builder</a> to search vanilla items by name, enter an identifier from another mod, or generate a starter folder for your GLB.</p>
   <div class="note tip"><p><a href="files/#model-starter"><strong>Start with the ready-to-install example mod</strong></a>. It includes GLBs for a hairstyle, an oxygen generator, a crowbar and a welding tool, with the package XML already set up.</p></div>
   <div class="note warn"><p>Companion mods require Barotrauma 3D <strong>0.1.3 or later</strong>. Version 0.1.2 does not load companion models. Check the version of the <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3847199015">Barotrauma 3D Workshop item</a> before publishing your mod.</p></div>
   <ol>
@@ -213,10 +216,19 @@ api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "My
     <thead><tr><th>Kind</th><th>How to build it</th></tr></thead>
     <tbody>
       <tr><td>Items</td><td>One mesh, one material with an image texture. The renderer scales the model to the item's sprite, so only proportions matter. Blender X is the sprite's width, Z its height, and −Y is toward the viewer.</td></tr>
-      <tr><td>Prop pieces</td><td>Sizes in metres (sprite px × item scale × 0.01). The origin is the centre of the sprite's front on the wall plane, and the piece sticks out along −Y. Blender custom properties become glTF extras: <code>b3d_projected = 1</code> stands the piece in the room like furniture instead of on the back wall. The extras <code>depth_m</code>, <code>contents_depth_m</code>, <code>plant_plane_m</code> and <code>soil_y_m</code> work too.</td></tr>
+      <tr><td>Prop pieces</td><td>Build at the stock item scale of 0.5, using 0.005 metres per sprite pixel. Use the sprite's pivot as the origin in X and Z. For a back-wall prop, put the rear face on Blender Y = 0 and extend along −Y. See <a href="builder/#placement">prop mounts, Z offsets, and sprite fallback</a>.</td></tr>
       <tr><td>Characters, outfits, creatures</td><td>Must share the stock rigs (bone names). Creature bones are named <code>L&lt;id&gt;_&lt;Name&gt;</code> after the ragdoll limb ids, which you can see in the game's <a href="https://regalis11.github.io/BaroModDoc/Editors/CharacterEditor.html">character editor</a>.</td></tr>
     </tbody>
   </table>
+</section>
+
+<section id="prop-placement">
+  <h2>Customize prop placement</h2>
+  <p>Manifest version 2 requires Barotrauma 3D 0.1.4 or later. This example centers a chair in room depth, shifts it 15 cm toward the front wall, and keeps the stock sprite when foreground décor covers it.</p>
+<pre data-lang="xml"><code class="language-xml">&lt;Barotrauma3D version="2"&gt;
+  &lt;Prop item="op_cafeteriachair" piece="MyChair" mount="center" zoffset="0.15" spritebehindoverlay="true" /&gt;
+&lt;/Barotrauma3D&gt;</code></pre>
+  <p>Use <code>mount="backwall"</code> for a wall fixture or <code>mount="ceiling"</code> for a hanging fixture. Use <code>auto</code> for the stock placement rules. See the <a href="builder/#placement">Blender setup and depth instructions</a>.</p>
 </section>
 
 <section id="checking">

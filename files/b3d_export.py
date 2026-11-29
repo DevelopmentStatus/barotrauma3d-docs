@@ -11,8 +11,8 @@ Modes
   props - prop pieces: Barotrauma3D/Models/Props/<Anything>.glb. Every selected mesh is a piece named after its
           object (map items to it with b3d_prop / <Prop>, or name it after the item identifier). Sizes are metres
           (sprite px x item scale x 0.01); the origin is the centre of the sprite's front on the wall plane, and the
-          piece sticks out along -Y. Custom properties become glTF extras: b3d_projected = 1 stands the piece in the
-          room (like furniture) instead of on the back wall.
+          piece sticks out along -Y (positive Z in the game). Custom properties become glTF extras.
+          Use a manifest <Prop> with mount and zoffset to configure placement in Barotrauma 3D 0.1.4 or later.
 
 The script checks what the renderer will refuse (no texture, several materials, unapplied negative scale) and
 prints what it wrote. Nothing in the scene is changed: work happens on temporary copies.

@@ -270,4 +270,5 @@ footer { border-top: 1px solid var(--cds-border-subtle); padding-top: 1rem; colo
   .top .cds--header__name, .top .cds--header__nav { block-size: 50%; }
   .top .cds--header__nav { padding-inline-start: 0; }
   .top .cds--header__nav::before { display: none; }
+  .top .cds--header__menu-item { padding-inline: .5rem; }
 }

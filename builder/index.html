@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barotrauma 3D Model Mod Builder</title>
+<link rel="stylesheet" href="../vendor/carbon/carbon.css?v=11.121.0">
+<link rel="stylesheet" href="../style.css?v=builder-v1">
+<link rel="stylesheet" href="builder.css">
+<script defer src="../vendor/fflate/fflate.js"></script>
+<script defer src="builder.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="top cds--header cds--g100">
+  <a class="cds--header__name" href="../">Barotrauma 3D Modding</a>
+  <nav class="cds--header__nav" aria-label="Site">
+    <ul class="cds--header__menu-bar">
+      <li><a class="cds--header__menu-item" href="../">Guide</a></li>
+      <li><a class="cds--header__menu-item" href="../api.html">C# API</a></li>
+      <li><a class="cds--header__menu-item" href="../files/">Downloads</a></li>
+      <li><a class="cds--header__menu-item" href="./" aria-current="page">ZIP builder</a></li>
+    </ul>
+  </nav>
+</header>
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Model mod ZIP builder</h1>
+    <p>Pick an item by name, attach a GLB, and download a companion mod folder for <code>LocalMods</code>. Your GLB stays in your browser.</p>
+  </div>
+</div>
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ul>
+      <li><a href="#build">Build a ZIP</a></li>
+      <li><a href="#placement">Prop placement</a></li>
+      <li><a href="#scope">Supported targets</a></li>
+    </ul>
+  </aside>
+  <main id="main-content" tabindex="-1">
+    <section id="build">
+      <h2>Build a ZIP</h2>
+      <form id="builder">
+        <div class="builder-fields">
+          <label>Find a vanilla item
+            <input id="search" type="search" placeholder="Try Oxygen Generator or crowbar">
+          </label>
+          <label>Search results
+            <select id="results"><option value="">Choose an item</option></select>
+          </label>
+          <p class="builder-help" id="catalog-status" role="status"></p>
+          <label>Item identifier
+            <input id="identifier" required maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="identifier-help">
+            <span id="identifier-help">Choose a result or type an identifier from any mod.</span>
+          </label>
+          <label>Mod name
+            <input id="mod-name" maxlength="100" placeholder="Defaults to the item identifier + 3D">
+          </label>
+          <label>Where the model is used
+            <select id="kind">
+              <option value="item">Held or dropped item</option>
+              <option value="prop">Fixed ship prop</option>
+            </select>
+          </label>
+          <label>Your GLB
+            <input id="model" type="file" accept=".glb,model/gltf-binary">
+            <span>Leave this empty to get a template with instructions for adding the GLB later.</span>
+          </label>
+        </div>
+        <fieldset id="prop-options" hidden>
+          <legend>Prop placement</legend>
+          <div class="builder-fields">
+            <label id="node-entry">GLB mesh node name
+              <input id="node-name" maxlength="160" value="MyProp" aria-describedby="node-help">
+              <span id="node-help">Use this exact object name when you export from Blender.</span>
+            </label>
+            <label id="node-picker" hidden>GLB mesh node
+              <select id="node-select"></select>
+            </label>
+            <label>Mount
+              <select id="mount">
+                <option value="auto">Automatic</option>
+                <option value="backwall">Back wall</option>
+                <option value="center">Room center</option>
+                <option value="ceiling">Ceiling</option>
+              </select>
+            </label>
+            <label>Z offset in metres
+              <input id="z-offset" type="number" step="any" value="0">
+              <span>+Z moves from the back wall toward the front wall.</span>
+            </label>
+            <label class="builder-check"><input id="overlay" type="checkbox"> Keep the sprite behind foreground décor</label>
+          </div>
+          <div class="note" id="advanced-note" hidden><p>Custom mounts, Z offsets, and the décor rule require Barotrauma 3D 0.1.4 or later.</p></div>
+        </fieldset>
+        <button class="cds--btn cds--btn--primary" id="download" type="submit">Download mod ZIP</button>
+        <p id="status" role="status" aria-live="polite"></p>
+      </form>
+      <noscript><p>Enable JavaScript to build a ZIP, or use the <a href="../files/#model-starter">starter download</a>.</p></noscript>
+    </section>
+    <section id="placement">
+      <h2>Place a prop in depth</h2>
+      <ol>
+        <li>In Blender, use metres and place the origin at the item's sprite pivot. Blender X is width, Z is height, and <strong>−Y extends toward the room</strong>. On export, that Blender −Y direction becomes <strong>+Z in Barotrauma 3D</strong>.</li>
+        <li>For a wall-mounted prop, build the rear face on Blender Y = 0 and extend the mesh along −Y. For a ceiling prop, model the mounting face at the top. The ceiling mount snaps the highest point to the nearby room ceiling.</li>
+        <li>Pick an anchor and try a small Z offset. For example, back wall with <code>0.20</code> brings a chair 20 cm into the room. Room center centers the mesh in depth. Ceiling centers it in depth before applying your offset.</li>
+        <li>For a chair behind glass or a panel, enable <strong>Keep the sprite behind foreground décor</strong>. The model switches to the original sprite where a foreground wall layer covers at least half its sprite bounds in the game's depth order.</li>
+        <li>Export as GLB with embedded textures, apply transforms, and export Custom Properties when using GLB extras. Test in a 3D round. Edit <code>zoffset</code> in <code>Barotrauma3D.xml</code>, then run <code>b3d reload</code> to see a new position.</li>
+      </ol>
+    </section>
+    <section id="scope">
+      <h2>Supported targets</h2>
+      <p>The picker lists vanilla item prefabs, including items without an existing 3D model. A custom identifier works when its parent mod is enabled. Pick <strong>Held or dropped item</strong> for equipment and loose items, or <strong>Fixed ship prop</strong> for an item placed on a submarine as a static fixture.</p>
+      <p>The identifier targets the item in the 3D view. Inventory artwork, UI icons, particles, and raw texture regions use separate rendering paths. Creature and character models have their own <a href="../#folders">folder conventions</a>. Special fixtures such as doors and hatches can use dedicated renderer pieces.</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>
