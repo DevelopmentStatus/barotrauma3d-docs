@@ -3,11 +3,13 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 1rem;
 }
-.builder-fields label {
+.builder-field {
   display: flex;
   flex-direction: column;
   gap: .375rem;
   min-width: 0;
+}
+.builder-fields label {
   font-weight: 600;
 }
 .builder-fields input:not([type=checkbox]), .builder-fields select {
@@ -21,7 +23,7 @@
   font: 400 .875rem/1.4 var(--sans);
 }
 .builder-fields :is(input, select):focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
-.builder-fields label span, .builder-help {
+.builder-field span, .builder-help {
   color: var(--cds-text-secondary);
   font-size: .875rem;
   font-weight: 400;
@@ -33,8 +35,35 @@
 }
 #builder legend { padding-inline: .5rem; font-size: 1.125rem; }
 .builder-fields .builder-help { grid-column: 1 / -1; margin: -.375rem 0 0; }
-.builder-fields .builder-check { flex-direction: row; align-items: center; font-size: .875rem; }
+.builder-check { display: flex; align-items: center; gap: .5rem; font-size: .875rem; }
 .builder-fields [hidden], #builder [hidden] { display: none; }
 #builder button { margin-top: 1.5rem; min-height: 3rem; padding-inline: 1rem 2rem; }
 #builder #status { margin-top: .75rem; }
 #builder #status[data-error] { color: var(--cds-support-error); }
+.builder-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1px;
+}
+.builder-examples article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1rem;
+  background: var(--cds-layer-01);
+}
+.builder-examples h3 { margin: 0 0 .5rem; }
+.builder-examples button {
+  margin-top: auto;
+  padding: .5rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--cds-link-primary);
+  font: 600 .875rem var(--sans);
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.builder-examples button:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: 2px; }
+.builder-examples button:disabled { color: var(--cds-text-disabled); cursor: default; }
+#example-status { margin: .5rem 0 0; }

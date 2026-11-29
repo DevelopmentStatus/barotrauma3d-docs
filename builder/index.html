@@ -6,9 +6,9 @@
 <title>Barotrauma 3D Model Mod Builder</title>
 <link rel="stylesheet" href="../vendor/carbon/carbon.css?v=11.121.0">
 <link rel="stylesheet" href="../style.css?v=builder-v1">
-<link rel="stylesheet" href="builder.css">
+<link rel="stylesheet" href="builder.css?v=examples-v1">
 <script defer src="../vendor/fflate/fflate.js"></script>
-<script defer src="builder.js"></script>
+<script defer src="builder.js?v=examples-v1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -33,64 +33,107 @@
   <aside class="toc" aria-label="On this page">
     <p>On this page</p>
     <ul>
+      <li><a href="#examples">Try an example</a></li>
       <li><a href="#build">Build a ZIP</a></li>
+      <li><a href="#xml-examples">XML examples</a></li>
       <li><a href="#placement">Prop placement</a></li>
       <li><a href="#scope">Supported targets</a></li>
     </ul>
   </aside>
   <main id="main-content" tabindex="-1">
+    <section id="examples">
+      <h2>Try an example</h2>
+      <p>Load an example to fill in the form. Then attach your GLB or download an editable template. The <a href="../files/#model-starter">Model Starter ZIP</a> includes sample GLBs for Blender.</p>
+      <div class="builder-examples">
+        <article class="cds--tile">
+          <h3>Crowbar</h3>
+          <p>Replace the <code>crowbar</code> model when held or dropped.</p>
+          <button type="button" data-example data-item="crowbar" data-name="My 3D Crowbar" disabled>Use Crowbar</button>
+        </article>
+        <article class="cds--tile">
+          <h3>Oxygen generator</h3>
+          <p>Mount <code>oxygenerator</code> on the back wall with a Z offset of <code>0</code>.</p>
+          <button type="button" data-example data-item="oxygenerator" data-name="My 3D Oxygen Generator" data-node="StarterOxygenGenerator" data-mount="backwall" disabled>Use Oxygen Generator</button>
+        </article>
+        <article class="cds--tile">
+          <h3>Cafeteria chair</h3>
+          <p>Center <code>op_cafeteriachair</code>, move it <code>0.15</code> m toward the front wall, and keep its sprite behind décor.</p>
+          <button type="button" data-example data-item="op_cafeteriachair" data-name="My 3D Cafeteria Chair" data-node="CafeteriaChair" data-mount="center" data-z="0.15" data-overlay disabled>Use Cafeteria Chair</button>
+        </article>
+      </div>
+      <p id="example-status" role="status"></p>
+    </section>
     <section id="build">
       <h2>Build a ZIP</h2>
       <form id="builder">
         <div class="builder-fields">
-          <label>Find a vanilla item
-            <input id="search" type="search" placeholder="Try Oxygen Generator or crowbar">
-          </label>
-          <label>Search results
-            <select id="results"><option value="">Choose an item</option></select>
-          </label>
+          <div class="builder-field">
+            <label for="search">Find a vanilla item</label>
+            <input id="search" type="search" placeholder="Try Oxygen Generator or crowbar" aria-describedby="search-help">
+            <span id="search-help">Filter by the name shown in the game or its internal ID. Try <code>oxygen generator</code>.</span>
+          </div>
+          <div class="builder-field">
+            <label for="results">Search results</label>
+            <select id="results" aria-describedby="results-help"><option value="">Choose an item</option></select>
+            <span id="results-help">Pick <b>Oxygen Generator (oxygenerator)</b> to fill in the item identifier. Check the ID when results share a name.</span>
+          </div>
           <p class="builder-help" id="catalog-status" role="status"></p>
-          <label>Item identifier
+          <div class="builder-field">
+            <label for="identifier">Item identifier</label>
             <input id="identifier" required maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="identifier-help">
-            <span id="identifier-help">Choose a result or type an identifier from any mod.</span>
-          </label>
-          <label>Mod name
-            <input id="mod-name" maxlength="100" placeholder="Defaults to the item identifier + 3D">
-          </label>
-          <label>Where the model is used
-            <select id="kind">
+            <span id="identifier-help">The game uses this ID to find the item. For a modded item, copy its <code>identifier</code> from its XML, such as <code>mycustomchair</code>.</span>
+          </div>
+          <div class="builder-field">
+            <label for="mod-name">Mod name</label>
+            <input id="mod-name" maxlength="100" placeholder="Defaults to the item identifier + 3D" aria-describedby="name-help">
+            <span id="name-help">The name players see in the Mods menu, such as <b>My 3D Crowbar</b>. It also names the ZIP and its folder.</span>
+          </div>
+          <div class="builder-field">
+            <label for="kind">Where the model is used</label>
+            <select id="kind" aria-describedby="kind-help">
               <option value="item">Held or dropped item</option>
               <option value="prop">Fixed ship prop</option>
             </select>
-          </label>
-          <label>Your GLB
-            <input id="model" type="file" accept=".glb,model/gltf-binary">
-            <span>Leave this empty to get a template with instructions for adding the GLB later.</span>
-          </label>
+            <span id="kind-help">Use <b>Held or dropped item</b> for a crowbar or welding tool. Use <b>Fixed ship prop</b> for a fixture like an oxygen generator.</span>
+          </div>
+          <div class="builder-field">
+            <label for="model">Your GLB</label>
+            <input id="model" type="file" accept=".glb,model/gltf-binary" aria-describedby="model-help">
+            <span id="model-help">Choose a file such as <code>my-crowbar.glb</code> with embedded textures. Leave it empty to get a template that tells you where to add the GLB later.</span>
+          </div>
         </div>
         <fieldset id="prop-options" hidden>
           <legend>Prop placement</legend>
           <div class="builder-fields">
-            <label id="node-entry">GLB mesh node name
+            <div class="builder-field" id="node-entry">
+              <label for="node-name">GLB mesh node name</label>
               <input id="node-name" maxlength="160" value="MyProp" aria-describedby="node-help">
-              <span id="node-help">Use this exact object name when you export from Blender.</span>
-            </label>
-            <label id="node-picker" hidden>GLB mesh node
-              <select id="node-select"></select>
-            </label>
-            <label>Mount
-              <select id="mount">
+              <span id="node-help">Type the exact Blender object name you plan to export, such as <code>CafeteriaChair</code>.</span>
+            </div>
+            <div class="builder-field" id="node-picker" hidden>
+              <label for="node-select">GLB mesh node</label>
+              <select id="node-select" aria-describedby="node-select-help"></select>
+              <span id="node-select-help">When the GLB contains several objects, pick the one to draw for this item.</span>
+            </div>
+            <div class="builder-field">
+              <label for="mount">Mount</label>
+              <select id="mount" aria-describedby="mount-help">
                 <option value="auto">Automatic</option>
                 <option value="backwall">Back wall</option>
                 <option value="center">Room center</option>
                 <option value="ceiling">Ceiling</option>
               </select>
-            </label>
-            <label>Z offset in metres
-              <input id="z-offset" type="number" step="any" value="0">
-              <span>+Z moves from the back wall toward the front wall.</span>
-            </label>
-            <label class="builder-check"><input id="overlay" type="checkbox"> Keep the sprite behind foreground décor</label>
+              <span id="mount-help">Use <b>Automatic</b> for the default placement, <b>Back wall</b> for a generator, <b>Room center</b> for a chair, or <b>Ceiling</b> for a hanging fixture.</span>
+            </div>
+            <div class="builder-field">
+              <label for="z-offset">Z offset in metres</label>
+              <input id="z-offset" type="number" step="any" value="0" aria-describedby="offset-help">
+              <span id="offset-help">The game applies this after mounting. <code>0</code> keeps the anchor, <code>0.20</code> moves 20 cm toward the front wall, and <code>-0.20</code> moves 20 cm toward the back wall.</span>
+            </div>
+            <div class="builder-field">
+              <label class="builder-check" for="overlay"><input id="overlay" type="checkbox" aria-describedby="overlay-help"> Keep the sprite behind foreground décor</label>
+              <span id="overlay-help">For example, a chair keeps its sprite where glass or another foreground wall layer covers at least half its sprite bounds.</span>
+            </div>
           </div>
           <div class="note" id="advanced-note" hidden><p>Custom mounts, Z offsets, and the décor rule require Barotrauma 3D 0.1.4 or later.</p></div>
         </fieldset>
@@ -99,8 +142,27 @@
       </form>
       <noscript><p>Enable JavaScript to build a ZIP, or use the <a href="../files/#model-starter">starter download</a>.</p></noscript>
     </section>
+    <section id="xml-examples">
+      <h2>XML examples</h2>
+      <p>The builder writes these mappings to <code>Barotrauma3D/Barotrauma3D.xml</code>. Each example is a complete manifest for one ZIP.</p>
+      <h3>Held or dropped crowbar</h3>
+      <p><code>model</code> is the GLB path relative to your mod folder. <code>sprite="false"</code> tells the renderer to use the 3D model for the crowbar.</p>
+<pre data-lang="xml"><code>&lt;Barotrauma3D version="1"&gt;
+  &lt;Item identifier="crowbar"
+        model="Barotrauma3D/Models/Replacement.glb"
+        sprite="false" /&gt;
+&lt;/Barotrauma3D&gt;</code></pre>
+      <h3>Fixed cafeteria chair</h3>
+      <p><code>piece</code> is the exact mesh object name inside <code>Barotrauma3D/Models/Props/Replacement.glb</code>. This mapping centers the chair, shifts it 15 cm toward the front wall, and keeps its sprite where foreground décor overlaps it. It requires Barotrauma 3D 0.1.4 or later.</p>
+<pre data-lang="xml"><code>&lt;Barotrauma3D version="2"&gt;
+  &lt;Prop item="op_cafeteriachair" piece="CafeteriaChair"
+        mount="center" zoffset="0.15"
+        spritebehindoverlay="true" /&gt;
+&lt;/Barotrauma3D&gt;</code></pre>
+    </section>
     <section id="placement">
       <h2>Place a prop in depth</h2>
+      <p><strong>Set room placement in the builder or in <code>Barotrauma3D.xml</code>.</strong> The renderer reads <code>mount</code> and <code>zoffset</code> to place the prop in the room. Blender controls the mesh's shape, thickness, and origin. To move a prop 20 cm into the room, set <code>zoffset="0.20"</code> and run <code>b3d reload</code> in the game.</p>
       <ol>
         <li>In Blender, use metres and place the origin at the item's sprite pivot. Blender X is width, Z is height, and <strong>−Y extends toward the room</strong>. On export, that Blender −Y direction becomes <strong>+Z in Barotrauma 3D</strong>.</li>
         <li>For a wall-mounted prop, build the rear face on Blender Y = 0 and extend the mesh along −Y. For a ceiling prop, model the mounting face at the top. The ceiling mount snaps the highest point to the nearby room ceiling.</li>

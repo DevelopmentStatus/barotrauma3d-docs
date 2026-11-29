@@ -72,6 +72,31 @@ function showStatus(message, error = false) {
   status.toggleAttribute("data-error", error);
 }
 
+for (const button of document.querySelectorAll("[data-example]")) {
+  button.disabled = false;
+  button.addEventListener("click", () => {
+    const { item, name, node, mount = "auto", z = "0", overlay } = button.dataset;
+    identifier.value = item;
+    byId("mod-name").value = name;
+    kind.value = node ? "prop" : "item";
+    byId("node-name").value = node || "MyProp";
+    byId("mount").value = mount;
+    byId("z-offset").value = z;
+    byId("overlay").checked = overlay !== undefined;
+    if (!search.disabled) {
+      search.value = item;
+      updateResults();
+      if (catalog.some(([id]) => id === item)) results.value = item;
+    }
+    if (node && Array.from(meshPicker.options).some((option) => option.value === node)) meshPicker.value = node;
+    updateOptions();
+    const asset = model.files[0];
+    byId("example-status").textContent = asset
+      ? `Loaded ${name}. Your selected file (${asset.name}) is still attached.`
+      : `Loaded ${name}. Attach a GLB or download the template.`;
+  });
+}
+
 function readGlb(bytes) {
   const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (bytes.length < 28 || header.getUint32(0, true) !== 0x46546c67 ||
@@ -165,7 +190,7 @@ ${modelEntry}
     ? ""
     : `Template: save your exported GLB as ${modelPath} before enabling this package.\nThe filelist and model mapping already point to that path.\n`;
   const tuning = prop
-    ? `Prop node: ${nodeName}\nMount: ${mount}\nZ offset: ${z} m (+Z moves from back wall toward front wall)\nSprite behind foreground decor: ${overlay}\nIn Blender, face -Y, use Z as up, and apply transforms. For back-wall\nplacement, put the rear face at Y=0 and extend along -Y.\nEdit the Prop mapping and run b3d reload to test placement changes.`
+    ? `Prop node: ${nodeName}\nMount: ${mount}\nZ offset: ${z} m (+Z moves from back wall toward front wall)\nSprite behind foreground decor: ${overlay}\nThe renderer uses the mount and Z offset in Barotrauma3D.xml to place\nthe prop. Blender sets the shape, thickness, and origin. Face -Y, use Z\nas up, and apply transforms. For a back-wall prop, put the rear face at\nY=0 and extend along -Y. Edit the Prop mapping and run b3d reload to test\nplacement changes.`
     : "Export one unskinned mesh with one base-color texture. Barotrauma 3D fits it\nto the item sprite. Tune scale or offset on the Item entry if needed.";
   const readme = `${modName}
 Target item: ${id}
