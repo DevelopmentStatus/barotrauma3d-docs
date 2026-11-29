@@ -66,4 +66,5 @@ def main():
     build(json.loads(path.read_text(encoding="utf-8")))
 
 
-main()
+if __name__ == "__main__":
+    main()

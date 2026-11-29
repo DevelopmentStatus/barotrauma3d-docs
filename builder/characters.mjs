@@ -7,6 +7,8 @@ const rigScript = () => fetch(new URL("./BuildRig.py", import.meta.url)).then((r
   if (!response.ok) throw new Error("The Blender script could not load.");
   return response.text();
 });
+// Matches SHEET_SENTINEL in site/build_rig_blends.py: the placeholder sheet_index saved in *_HeadSlot.blend.
+const sheetSentinel = [0x7B3D5EC1, 0x6E7D1D2A];
 const cosmeticTypes = new Set(["Hair", "Beard", "FaceAttachment"]);
 const wearableTypes = new Set(["Outfit", "Headgear"]);
 let data = null;
@@ -35,15 +37,15 @@ function target() {
   if (wearableTypes.has(type)) {
     const item = safeId(field("wearable").value, "worn item");
     const folder = type === "Outfit" ? "Outfits" : "Headgear";
-    return { type, label: `${item} ${sex} ${type}`, path: `${prefix}/${folder}/${type}_${item}_${sex}.glb`, rig };
+    return { type, label: `${item} ${sex} ${type}`, path: `${prefix}/${folder}/${type}_${item}_${sex}.glb`, rig, sex };
   }
   if (cosmetic) {
     const text = field("slot").value.trim();
     if (!/^\d{1,4}\s*,\s*\d{1,4}$/.test(text)) throw new Error("Enter a sprite-sheet slot as X,Y, for example 0,0.");
     const slot = text.split(",").map(Number);
-    return { type, label: `${sex} ${type} ${slot.join("-")}`, path: `${prefix}/${type}_${sex}/${slot.join("_")}.glb`, rig, slot };
+    return { type, label: `${sex} ${type} ${slot.join("-")}`, path: `${prefix}/${type}_${sex}/${slot.join("_")}.glb`, rig, sex, slot };
   }
-  return { type, label: `${sex} human body`, path: `${prefix}/Human_${sex}.glb`, rig };
+  return { type, label: `${sex} human body`, path: `${prefix}/Human_${sex}.glb`, rig, sex };
 }
 
 function templates(settings) {
@@ -65,6 +67,24 @@ function templates(settings) {
   }
   return { rig: JSON.stringify({ target: settings.path, source: settings.rig.source, bones }, null, 2),
     glb: referenceGlb(boxes, { metres: true, source: settings.rig.source }) };
+}
+
+async function rigBlend(settings) {
+  const variant = cosmeticTypes.has(settings.type) ? "_HeadSlot" : settings.type === "Headgear" ? "_Head" : "";
+  const path = settings.species ? `rigs/creatures/${settings.species}.blend` : `rigs/humans/${settings.sex}${variant}.blend`;
+  const response = await fetch(new URL(path, import.meta.url));
+  if (!response.ok) throw new Error("The Blender rig file could not load.");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (!settings.slot) return bytes;
+  const view = new DataView(bytes.buffer);
+  for (let i = 0; i + 8 <= bytes.length; i++) {
+    if (view.getUint32(i, true) === sheetSentinel[0] && view.getUint32(i + 4, true) === sheetSentinel[1]) {
+      view.setInt32(i, settings.slot[0], true);
+      view.setInt32(i + 4, settings.slot[1], true);
+      return bytes;
+    }
+  }
+  throw new Error("The Blender rig file has no sheet_index to set.");
 }
 
 function validate(asset, settings) {
@@ -137,7 +157,7 @@ function update() {
 function zip(name, files) {
   const { zipSync, strToU8 } = window.fflate;
   const encoded = Object.fromEntries(Object.entries(files).map(([path, content]) =>
-    [path, typeof content === "string" ? strToU8(content) : content]));
+    [path, typeof content === "string" ? strToU8(content) : path.endsWith(".blend") ? [content, { level: 6 }] : content]));
   saveFile(`${name}.zip`, zipSync(encoded, { level: 0 }), "application/zip");
 }
 
@@ -147,10 +167,17 @@ function referenceReadme(settings) {
 Target: ${settings.path}
 Rig source: ${settings.rig.source}
 
-Import Reference.glb to measure the untextured guide boxes and pivots.
-For an editable Blender rig, keep Rig.json next to BuildRig.py. Open the
-script in Blender's Text Editor and run it. Model over the guide meshes
-or edit them in place to retain their vertex groups and custom properties.
+Blender requirement: Blender 3.3 LTS or newer opens Rig.blend. Older
+versions cannot read it. Any current release (4.2 LTS, 4.5 LTS, 5.x) works.
+Download Blender free from https://www.blender.org/download/
+
+Open Rig.blend for the editable armature and wireframe guide meshes.
+Model over the guide meshes or edit them in place to retain their vertex
+groups and custom properties. Import Reference.glb to measure the
+untextured guide boxes and pivots.
+
+To rebuild the rig in another .blend file, keep Rig.json next to
+BuildRig.py. Open the script in Blender's Text Editor and run it.
 
 Export only your meshes and armature in their rest pose. Choose binary GLB,
 Y Up, Skinning, and Custom Properties. Embed your materials and textures.
@@ -188,7 +215,8 @@ field("char-rig").addEventListener("click", (event) => act(event.currentTarget, 
   const settings = target();
   const { rig, glb } = templates(settings);
   zip(`${filename(settings.label)}-Blender-Rig`, {
-    "BuildRig.py": await rigScript(), "Rig.json": rig, "Reference.glb": glb, "README.txt": referenceReadme(settings),
+    "Rig.blend": await rigBlend(settings), "BuildRig.py": await rigScript(), "Rig.json": rig, "Reference.glb": glb,
+    "README.txt": referenceReadme(settings),
   });
   field("status").textContent = "Blender rig template generated.";
 }));
@@ -209,6 +237,7 @@ form.addEventListener("submit", (event) => {
       files[settings.path + ".txt"] = `Put your rigged GLB here as ${settings.path.split("/").pop()}.\n`;
       if (settings.rig) {
         const { rig, glb } = templates(settings);
+        files["Modeling/Rig.blend"] = await rigBlend(settings);
         files["Modeling/BuildRig.py"] = await rigScript();
         files["Modeling/Rig.json"] = rig;
         files["Modeling/Reference.glb"] = glb;
