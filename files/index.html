@@ -24,7 +24,7 @@
 <div class="hero">
   <div class="hero-inner">
     <h1>Downloads</h1>
-    <p>Get a complete LocalMods starter package, a Blender exporter, and the XML templates.</p>
+    <p>Get the Blender add-on, a complete LocalMods starter package, and the XML templates.</p>
     <div class="actions"><a href="../builder/">Build a ZIP for a different item</a></div>
     <p><a href="../builder/characters.html">Build a character ZIP or download a Blender rig</a></p>
   </div>
@@ -33,12 +33,37 @@
 <aside class="toc" aria-label="On this page">
   <p>On this page</p>
   <ul>
+    <li><a href="#blender">Blender add-on</a></li>
     <li><a href="#model-starter">Model starter</a></li>
     <li><a href="#template-files">Templates and tools</a></li>
     <li><a href="#burger">Burger pet food</a></li>
   </ul>
 </aside>
 <main id="main-content" tabindex="-1">
+<section>
+  <h2 id="blender">Blender add-on</h2>
+  <p><a class="cds--btn cds--btn--primary" href="barotrauma3d_tools.zip" download>Download barotrauma3d_tools.zip</a></p>
+  <p>Point the add-on at your Barotrauma folder and it reads the game for you: every item, structure and creature, their sprites, and the Barotrauma 3D models. It exports straight into a mod in <code>LocalMods</code> and keeps that mod's <code>filelist.xml</code> and <code>Barotrauma3D.xml</code> up to date. It needs Blender 4.2 or later and only reads the game folder.</p>
+  <ol>
+    <li>In Blender, open <strong>Edit &gt; Preferences &gt; Add-ons</strong>, choose <strong>Install from Disk</strong>, and pick the ZIP.</li>
+    <li>Open the sidebar in the 3D Viewport (<kbd>N</kbd>), go to the <strong>Barotrauma</strong> tab, set <strong>Game</strong> to the folder with <code>Barotrauma.exe</code>, and press <strong>Load game data</strong>.</li>
+    <li>Search for an item, structure or creature by name or identifier.</li>
+  </ol>
+  <table class="cds--data-table">
+    <thead><tr><th>Button</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Sprite reference</td><td>Adds the sprite as a plane at its in-game size in metres (sprite pixels × scale × 0.01), with the origin at the sprite's pivot and the front facing −Y. Model around it.</td></tr>
+      <tr><td>3D model</td><td>Imports the item's current Barotrauma 3D model, ready to edit or repaint.</td></tr>
+      <tr><td>Creature rig</td><td>Builds an armature with the <code>L&lt;id&gt;_&lt;Name&gt;</code> bones from the creature's default ragdoll, with each limb's sprite on its bone.</td></tr>
+      <tr><td>Barotrauma 3D models</td><td>Lists every stock and LocalMods model by key, such as <code>Props/Bunks</code> or <code>Characters/Human_Male</code>, and imports it. Imported objects remember their key for texture exports.</td></tr>
+      <tr><td>Export: Item model</td><td>Joins the selected meshes into one item model and saves <code>Barotrauma3D/Models/Items/&lt;item&gt;/&lt;item&gt;.glb</code>.</td></tr>
+      <tr><td>Export: Prop model</td><td>Saves the selected meshes as <code>Barotrauma3D/Models/Props/&lt;item&gt;.glb</code> and maps them with the mount and Z offset you choose. With several objects, give each a <code>b3d_item</code> custom property naming its item.</td></tr>
+      <tr><td>Export: Texture</td><td>Saves the active material's image as <code>Barotrauma3D/Textures/&lt;model key&gt;/&lt;material&gt;.png</code>. Needs Barotrauma 3D 0.1.5 or later.</td></tr>
+      <tr><td>Export: Creature model</td><td>Saves the selected armature and its skinned meshes as <code>Barotrauma3D/Models/Characters/Creatures/&lt;Species&gt;/&lt;Species&gt;.glb</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>Exports go to <code>LocalMods/&lt;Mod name&gt;</code>. The add-on creates the folder and its <code>filelist.xml</code>, with Barotrauma 3D as a dependency, the first time. Enable the mod, then run <code>b3d reload</code> in a 3D round to see your changes. A prop piece named like a stock piece (such as <code>BunkMilitary</code>) replaces that piece for every item that uses it.</p>
+</section>
 <section>
   <h2 id="model-starter">Ready-to-install model starter</h2>
   <p><a class="cds--btn cds--btn--primary" href="ModelStarter.zip" download>Download ModelStarter.zip</a></p>

@@ -48,6 +48,7 @@
     <li><a href="#dependency">Depending on Barotrauma 3D</a></li>
     <li><a href="#models">Making the models</a></li>
     <li><a href="#prop-placement">Prop placement</a></li>
+    <li><a href="#textures">Textures</a></li>
     <li><a href="#checking">Checking your mod</a></li>
     <li><a href="#example">Example mod</a></li>
     <li><a href="#limits">Known limits</a></li>
@@ -212,7 +213,7 @@ api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "My
 <section id="models">
   <h2>Making the models</h2>
   <p>Download metre-scale <a href="builder/#bounds">item and prop bounds</a> or use the <a href="builder/characters.html">Character Builder</a> for an editable armature, limb bounds, and a companion ZIP.</p>
-  <p>All models are binary glTF (<code>.glb</code>) with their textures embedded. In Blender, Z is up and the front faces −Y. The glTF exporter converts to Y up. The <a href="files/b3d_export.py">b3d_export.py</a> script exports the selection in the right shape and checks for the mistakes the renderer would refuse.</p>
+  <p>All models are binary glTF (<code>.glb</code>) with their textures embedded. In Blender, Z is up and the front faces −Y. The glTF exporter converts to Y up. The <a href="files/#blender">Blender add-on</a> imports game sprites, stock models and creature rigs as references and exports straight into a mod in <code>LocalMods</code>. Without it, the <a href="files/b3d_export.py">b3d_export.py</a> script exports the selection in the right shape and checks for the mistakes the renderer would refuse.</p>
   <table>
     <thead><tr><th>Kind</th><th>How to build it</th></tr></thead>
     <tbody>
@@ -232,6 +233,40 @@ api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "My
   <p>Use <code>mount="backwall"</code> for the visible wall, <code>mount="frontwall"</code> for the invisible side (like a surveillance center or ammo rack), or <code>mount="ceiling"</code> for a hanging fixture. Use <code>auto</code> for the stock placement rules. See the <a href="builder/#placement">Blender setup and depth instructions</a>.</p>
 </section>
 
+<section id="textures">
+  <h2>Textures</h2>
+  <p>You can repaint a model without shipping a new GLB. An override replaces the <strong>base-colour image</strong> of one material in any loaded GLB, stock or from another mod: items, prop pieces, bodies, outfits, cosmetics and creatures. Texture overrides and manifest version 3 require Barotrauma 3D 0.1.5 or later.</p>
+  <p><strong>Folder convention.</strong> Put a PNG at <code>Barotrauma3D/Textures/&lt;model key&gt;/&lt;material&gt;.png</code> in your mod:</p>
+<pre><code>YourMod/Barotrauma3D/Textures/
+  Items/crowbar/Crowbar.png                   material "Crowbar" of Items/crowbar/crowbar.glb
+  Props/Bunks/BunkProjected/bunk_side.png     material "bunk_side" of Props/Bunks/BunkProjected.glb
+  Characters/Human_Male/M_Male_Body.png       the male body</code></pre>
+  <ul>
+    <li>The <strong>model key</strong> is the GLB's path under <code>Models/</code> without <code>.glb</code>. A file named after its own folder drops the repeat, so <code>Items/crowbar/crowbar.glb</code> is <code>Items/crowbar</code>.</li>
+    <li>The <strong>material</strong> is the glTF material name without any <code>.png</code> or <code>.jpg</code> ending. <code>.jpg</code> files work too.</li>
+    <li>Don't guess either name: run <code>b3d textures &lt;part of a key&gt;</code> in a round, or import the model with the <a href="files/#blender">Blender add-on</a>, which fills both in.</li>
+  </ul>
+  <p><strong>Manifest.</strong> Use a <code>&lt;Texture&gt;</code> entry for an image with another name, one image for every material, or a tint:</p>
+<pre data-lang="xml"><code class="language-xml">&lt;Barotrauma3D version="3"&gt;
+  &lt;Texture model="Items/crowbar" material="Crowbar" file="Barotrauma3D/Art/RustyCrowbar.png" /&gt;
+  &lt;Texture model="Items/metalcrate" tint="0.3,1,0.3" /&gt;
+&lt;/Barotrauma3D&gt;</code></pre>
+  <table>
+    <thead><tr><th>Attribute</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>model</code></td><td>The model key (required).</td></tr>
+      <tr><td><code>material</code></td><td>One material. Leave it out to cover every material of the model.</td></tr>
+      <tr><td><code>file</code></td><td>Replacement image, relative to your mod folder or starting with <code>%ModDir%/</code>. Leave it out to use the folder PNG, or else the embedded image.</td></tr>
+      <tr><td><code>tint</code></td><td><code>r,g,b</code> multipliers from 0 to 1, such as <code>1,0.4,0.4</code> for a red cast.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Paint on the original's UV layout. Any resolution works.</li>
+    <li>Only the base colour changes; normal, roughness and emissive maps aren't read.</li>
+    <li>An entry for one material beats one for the whole model, and both beat a folder PNG. Across mods, the one higher in the Mods list wins.</li>
+  </ul>
+</section>
+
 <section id="checking">
   <h2>Checking your mod</h2>
   <p>Open the console (F3) during a round:</p>
@@ -242,6 +277,7 @@ api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "My
       <tr><td><code>b3d extensions list</code></td><td>Writes every source and entry, with the mod it came from, to <code>barotrauma3d-workshop.log</code>.</td></tr>
       <tr><td><code>b3d extensions problems</code></td><td>Missing files, bad values and unknown manifest elements.</td></tr>
       <tr><td><code>b3d reload</code></td><td>Rescans the mods and reloads every model without restarting. Use it while you iterate on a GLB.</td></tr>
+      <tr><td><code>b3d textures [filter]</code></td><td>Model keys and material names of the loaded GLBs, with each texture override and the mod it came from. Without a filter it writes everything to the log.</td></tr>
       <tr><td><code>b3d missing</code></td><td>Items from your enabled mods that have no model (they draw as extruded sprites), per mod, with the full list in the log.</td></tr>
       <tr><td><code>b3d models</code>, <code>b3d props</code></td><td>What is loaded right now.</td></tr>
     </tbody>

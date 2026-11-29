@@ -6,9 +6,9 @@
 <title>Barotrauma 3D Model Mod Builder</title>
 <link rel="stylesheet" href="../vendor/carbon/carbon.css?v=11.121.0">
 <link rel="stylesheet" href="../style.css?v=builder-v1">
-<link rel="stylesheet" href="builder.css?v=references-v1">
+<link rel="stylesheet" href="builder.css?v=list-v1">
 <script defer src="../vendor/fflate/fflate.js"></script>
-<script type="module" src="builder.js?v=references-v1"></script>
+<script type="module" src="builder.js?v=list-v1"></script>
 <script type="module" src="reference-panel.mjs"></script>
 </head>
 <body>
@@ -27,7 +27,7 @@
 <div class="hero">
   <div class="hero-inner">
     <h1>Model mod ZIP builder</h1>
-    <p>Pick an item by name, attach a GLB, and download a companion mod folder for <code>LocalMods</code>. Your GLB stays in your browser.</p>
+    <p>Build a list of item models, prop models and textures, then download them as one companion mod for <code>LocalMods</code>. Your files stay in your browser.</p>
     <div class="actions"><a href="#bounds">Download item bounds</a><a href="characters.html">Open Character Builder</a></div>
   </div>
 </div>
@@ -37,6 +37,7 @@
     <ul>
       <li><a href="#examples">Try an example</a></li>
       <li><a href="#build">Build a ZIP</a></li>
+      <li><a href="#layout">What goes where</a></li>
       <li><a href="#bounds">Modeling reference</a></li>
       <li><a href="characters.html">Character Builder</a></li>
       <li><a href="#xml-examples">XML examples</a></li>
@@ -47,7 +48,7 @@
   <main id="main-content" tabindex="-1">
     <section id="examples">
       <h2>Try an example</h2>
-      <p>Load an example to fill in the form. Then attach your GLB or download an editable template. The <a href="../files/#model-starter">Model Starter ZIP</a> includes sample GLBs for Blender.</p>
+      <p>Load an example to fill in the entry form. Attach your GLB, or add the entry without one and save the GLB at the path in the README later. The <a href="../files/#model-starter">Model Starter ZIP</a> includes sample GLBs for Blender.</p>
       <div class="builder-examples">
         <article class="cds--tile">
           <h3>Crowbar</h3>
@@ -74,7 +75,16 @@
     </section>
     <section id="build">
       <h2>Build a ZIP</h2>
+      <p>Add one entry per item, prop or texture, then download them all as one mod. Each file is saved under the name the renderer looks for, so one mod can replace many models.</p>
+      <div class="builder-fields builder-mod">
+        <div class="builder-field">
+          <label for="mod-name">Mod name</label>
+          <input id="mod-name" maxlength="100" placeholder="My 3D Models" aria-describedby="name-help">
+          <span id="name-help">The name players see in the Mods menu. It also names the ZIP and its folder.</span>
+        </div>
+      </div>
       <form id="builder">
+        <h3>Add an entry</h3>
         <div class="builder-fields">
           <div class="builder-field">
             <label for="search">Find a vanilla item</label>
@@ -88,27 +98,23 @@
           </div>
           <p class="builder-help" id="catalog-status" role="status"></p>
           <div class="builder-field">
+            <label for="kind">Entry type</label>
+            <select id="kind" aria-describedby="kind-help">
+              <option value="item">Held or dropped item model</option>
+              <option value="prop">Fixed ship prop model</option>
+              <option value="texture">Texture for an existing model</option>
+            </select>
+            <span id="kind-help">Use <b>Held or dropped item</b> for a crowbar or welding tool, <b>Fixed ship prop</b> for a fixture like an oxygen generator, or <b>Texture</b> to repaint a model without replacing it.</span>
+          </div>
+          <div class="builder-field">
             <label for="identifier">Item identifier</label>
-            <input id="identifier" required maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="identifier-help">
+            <input id="identifier" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="identifier-help">
             <span id="identifier-help">The game uses this ID to find the item. For a modded item, copy its <code>identifier</code> from its XML, such as <code>mycustomchair</code>.</span>
           </div>
-          <div class="builder-field">
-            <label for="mod-name">Mod name</label>
-            <input id="mod-name" maxlength="100" placeholder="Defaults to the item identifier + 3D" aria-describedby="name-help">
-            <span id="name-help">The name players see in the Mods menu, such as <b>My 3D Crowbar</b>. It also names the ZIP and its folder.</span>
-          </div>
-          <div class="builder-field">
-            <label for="kind">Where the model is used</label>
-            <select id="kind" aria-describedby="kind-help">
-              <option value="item">Held or dropped item</option>
-              <option value="prop">Fixed ship prop</option>
-            </select>
-            <span id="kind-help">Use <b>Held or dropped item</b> for a crowbar or welding tool. Use <b>Fixed ship prop</b> for a fixture like an oxygen generator.</span>
-          </div>
-          <div class="builder-field">
+          <div class="builder-field" id="model-field">
             <label for="model">Your GLB</label>
             <input id="model" type="file" accept=".glb,model/gltf-binary" aria-describedby="model-help">
-            <span id="model-help">Choose a file such as <code>my-crowbar.glb</code> with embedded textures. Leave it empty to get a template that tells you where to add the GLB later.</span>
+            <span id="model-help">A GLB with embedded textures. Leave it empty to add a placeholder; the README says where to save the GLB.</span>
           </div>
         </div>
         <fieldset id="prop-options" hidden>
@@ -117,12 +123,12 @@
             <div class="builder-field" id="node-entry">
               <label for="node-name">GLB mesh node name</label>
               <input id="node-name" maxlength="160" value="MyProp" aria-describedby="node-help">
-              <span id="node-help">Type the exact Blender object name you plan to export, such as <code>CafeteriaChair</code>.</span>
+              <span id="node-help">Type the exact Blender object name you plan to export, such as <code>CafeteriaChair</code>. Each prop in the list needs its own name.</span>
             </div>
             <div class="builder-field" id="node-picker" hidden>
               <label for="node-select">GLB mesh node</label>
               <select id="node-select" aria-describedby="node-select-help"></select>
-              <span id="node-select-help">When the GLB contains several objects, pick the one to draw for this item.</span>
+              <span id="node-select-help">When the GLB contains several objects, pick the one to draw for this item. Attach the same GLB again for its other objects; it is saved once.</span>
             </div>
             <div class="builder-field">
               <label for="mount">Mount</label>
@@ -147,10 +153,67 @@
           </div>
           <div class="note" id="advanced-note" hidden><p>Custom mounts, Z offsets, and the décor rule require Barotrauma 3D 0.1.4 or later.</p></div>
         </fieldset>
-        <button class="cds--btn cds--btn--primary" id="download" type="submit">Download mod ZIP</button>
+        <fieldset id="texture-options" hidden>
+          <legend>Texture</legend>
+          <div class="builder-fields">
+            <div class="builder-field">
+              <label for="texture-model">Model key</label>
+              <input id="texture-model" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Items/crowbar" aria-describedby="texture-model-help">
+              <span id="texture-model-help">The model's path under <code>Models</code> without <code>.glb</code>, such as <code>Items/crowbar</code>, <code>Props/Bunks</code> or <code>Characters/Human_Male</code>. Picking an item fills in <code>Items/&lt;identifier&gt;</code>. Run <code>b3d textures</code> in a 3D round to list every key.</span>
+            </div>
+            <div class="builder-field">
+              <label for="texture-material">Material name</label>
+              <input id="texture-material" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Every material" aria-describedby="texture-material-help">
+              <span id="texture-material-help">The material to repaint, as listed by <code>b3d textures</code>, such as <code>M_Male_Body</code>. Leave it empty to use your image for every material of the model.</span>
+            </div>
+            <div class="builder-field">
+              <label for="texture-file">Your PNG</label>
+              <input id="texture-file" type="file" accept=".png,image/png" aria-describedby="texture-file-help">
+              <span id="texture-file-help">Paint over the model's original UV layout. Any resolution works.</span>
+            </div>
+            <div class="builder-field">
+              <label for="tint">Tint (optional)</label>
+              <input id="tint" maxlength="40" autocomplete="off" spellcheck="false" placeholder="1,0.8,0.8" aria-describedby="tint-help">
+              <span id="tint-help">Red, green and blue multipliers. <code>1,1,1</code> keeps the colours. A tint works without a PNG.</span>
+            </div>
+          </div>
+          <div class="note"><p>Texture entries require Barotrauma 3D 0.1.5 or later.</p></div>
+        </fieldset>
+        <button class="cds--btn cds--btn--secondary" id="add" type="submit">Add to list</button>
         <p id="status" role="status" aria-live="polite"></p>
       </form>
+      <h3 id="contents-heading">Mod contents</h3>
+      <div class="builder-table-wrap">
+        <table class="builder-table" aria-labelledby="contents-heading">
+          <thead><tr><th scope="col">Target</th><th scope="col">Type</th><th scope="col">Saved as</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+          <tbody id="entries"></tbody>
+        </table>
+      </div>
+      <p id="empty-list">Nothing added yet. Add an entry above, or load an example.</p>
+      <div class="builder-actions">
+        <button class="cds--btn cds--btn--primary" id="download" type="button" disabled>Download mod ZIP</button>
+        <button class="cds--btn cds--btn--ghost" id="clear" type="button" disabled>Clear list</button>
+      </div>
+      <p id="download-status" role="status" aria-live="polite"></p>
       <noscript><p>Enable JavaScript to build a ZIP, or use the <a href="../files/#model-starter">starter download</a>.</p></noscript>
+    </section>
+    <section id="layout">
+      <h2>What goes where</h2>
+      <p>The ZIP holds one mod folder. Every file sits at the path the renderer searches, named after what it replaces, so you can keep adding to the same folder by hand:</p>
+<pre><code>My 3D Models/
+  filelist.xml                                  one Other entry per file
+  README.txt
+  Barotrauma3D/
+    Barotrauma3D.xml                            only when an entry needs a mapping
+    Models/
+      Items/crowbar/crowbar.glb                 found by its identifier
+      Items/weldingtool/weldingtool.glb
+      Props/oxygenerator.glb                    the mesh node is mapped in Barotrauma3D.xml
+      Props/op_cafeteriachair.glb
+    Textures/
+      Items/crowbar/Crowbar.png                 &lt;model key&gt;/&lt;material&gt;.png
+      Characters/Human_Male/M_Male_Body.png</code></pre>
+      <p>Item models need no mapping: the renderer finds <code>Items/&lt;identifier&gt;/&lt;identifier&gt;.glb</code> on its own. Props are found by their mesh node name in any GLB under <code>Props/</code>, so the builder names each file after the item and maps the node in <code>Barotrauma3D.xml</code>. Textures follow <code>Textures/&lt;model key&gt;/&lt;material&gt;.png</code>.</p>
     </section>
     <section id="bounds">
       <h2>Modeling reference</h2>
@@ -178,16 +241,14 @@
     </section>
     <section id="xml-examples">
       <h2>XML examples</h2>
-      <p>The builder writes these mappings to <code>Barotrauma3D/Barotrauma3D.xml</code>. Each example is a complete manifest for one ZIP.</p>
+      <p>The builder writes mappings like these to <code>Barotrauma3D/Barotrauma3D.xml</code>, one line per entry that needs one.</p>
       <h3>Held or dropped crowbar</h3>
-      <p><code>model</code> is the GLB path relative to your mod folder. <code>sprite="false"</code> tells the renderer to use the 3D model for the crowbar.</p>
+      <p>The GLB is saved as <code>Barotrauma3D/Models/Items/crowbar/crowbar.glb</code>, which the renderer finds by name. The entry only adds <code>sprite="false"</code>, so the renderer uses the model even for tools that keep their sprite by default.</p>
 <pre data-lang="xml"><code>&lt;Barotrauma3D version="1"&gt;
-  &lt;Item identifier="crowbar"
-        model="Barotrauma3D/Models/Replacement.glb"
-        sprite="false" /&gt;
+  &lt;Item identifier="crowbar" sprite="false" /&gt;
 &lt;/Barotrauma3D&gt;</code></pre>
       <h3>Fixed cafeteria chair</h3>
-      <p><code>piece</code> is the exact mesh object name inside <code>Barotrauma3D/Models/Props/Replacement.glb</code>. This mapping centers the chair, shifts it 15 cm toward the front wall, and keeps its sprite where foreground décor overlaps it. It requires Barotrauma 3D 0.1.4 or later.</p>
+      <p><code>piece</code> is the exact mesh object name inside <code>Barotrauma3D/Models/Props/op_cafeteriachair.glb</code>. This mapping centers the chair, shifts it 15 cm toward the front wall, and keeps its sprite where foreground décor overlaps it. It requires Barotrauma 3D 0.1.4 or later.</p>
 <pre data-lang="xml"><code>&lt;Barotrauma3D version="2"&gt;
   &lt;Prop item="op_cafeteriachair" piece="CafeteriaChair"
         mount="center" zoffset="0.15"
@@ -198,6 +259,13 @@
 <pre data-lang="xml"><code>&lt;Barotrauma3D version="2"&gt;
   &lt;Prop item="surveillancecenter" piece="SurveillanceCenter"
         mount="frontwall" zoffset="-0.05" /&gt;
+&lt;/Barotrauma3D&gt;</code></pre>
+      <h3>Tinted texture for every material</h3>
+      <p>A PNG named after its material needs no mapping. To use one image for every material of a model, or to tint, add a <code>Texture</code> entry. It requires Barotrauma 3D 0.1.5 or later.</p>
+<pre data-lang="xml"><code>&lt;Barotrauma3D version="3"&gt;
+  &lt;Texture model="Items/crowbar"
+           file="Barotrauma3D/Textures/Items/crowbar/texture.png"
+           tint="1,0.8,0.8" /&gt;
 &lt;/Barotrauma3D&gt;</code></pre>
     </section>
     <section id="placement">

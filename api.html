@@ -128,6 +128,10 @@ static class Barotrauma3D
     <p>Uses <code>glbPath</code> for a creature species. Build it like the stock creatures, with the same bone naming. LOD files (<code>_LOD1</code>..<code>_LOD3</code>) are picked up from beside it.</p>
   </div>
   <div class="member cds--tile">
+    <h3 class="sig">void SetTexture(string model, string? material, string? pngPath, float tintR = 1, float tintG = 1, float tintB = 1)</h3>
+    <p>Same as a manifest <code>&lt;Texture&gt;</code>: replaces the base-colour image of one material of a model, such as <code>Items/crowbar</code>. Pass a <code>null</code> material for every material, and a <code>null</code> path to tint only. Requires Barotrauma 3D 0.1.5 or later.</p>
+  </div>
+  <div class="member cds--tile">
     <h3 class="sig">void SetSettingDefault(string settingName, float value)</h3>
     <p>A new default for a Mod Settings value, like a manifest <code>&lt;Setting&gt;</code>. The player's own value wins once they change the setting. For on/off settings, pass 1 or 0.</p>
   </div>
