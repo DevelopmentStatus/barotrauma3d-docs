@@ -6,6 +6,7 @@
   --text: #1a2230;
   --muted: #5a6677;
   --line: #dce2ea;
+  --divider: #a4b3c1;
   --code-bg: #f7f5fb;
   --code-line: #e4dff0;
 
@@ -39,6 +40,7 @@
     --text: #e2e8f0;
     --muted: #93a0b3;
     --line: #26303d;
+    --divider: #506278;
     --code-bg: #10151e;
     --code-line: #252b3a;
 
@@ -114,6 +116,25 @@ aside.toc ul ul a { padding-left: 22px; }
 
 main { min-width: 0; }
 main > section { margin-bottom: 52px; }
+.guide > section { margin-bottom: 32px; }
+.guide > section + section {
+  border-top: 2px solid var(--divider);
+  padding-top: 28px;
+}
+#workshop > ol {
+  margin: 18px 0;
+  padding-left: 1.7rem;
+}
+#workshop > ol > li {
+  padding: 12px 0 12px 6px;
+}
+#workshop > ol > li + li {
+  border-top: 1px solid var(--divider);
+}
+#workshop > ol > li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
 h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; }
 h2 { font-size: 24px; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
 h2::before { content: ""; width: 6px; height: 1.1em; border-radius: 3px; background: var(--accent, var(--teal)); flex: none; }
@@ -217,5 +238,7 @@ footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line)
   .hero { padding: 28px 16px 32px; }
   .hero-inner { padding-left: 0; }
   .hero h1 { font-size: 28px; }
+  .guide > section { margin-bottom: 24px; }
+  .guide > section + section { padding-top: 22px; }
   h1 { font-size: 28px; }
 }
