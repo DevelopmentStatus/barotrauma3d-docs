@@ -6,9 +6,10 @@
 <title>Barotrauma 3D Model Mod Builder</title>
 <link rel="stylesheet" href="../vendor/carbon/carbon.css?v=11.121.0">
 <link rel="stylesheet" href="../style.css?v=builder-v1">
-<link rel="stylesheet" href="builder.css?v=front-wall-v1">
+<link rel="stylesheet" href="builder.css?v=references-v1">
 <script defer src="../vendor/fflate/fflate.js"></script>
-<script defer src="builder.js?v=front-wall-v1"></script>
+<script type="module" src="builder.js?v=references-v1"></script>
+<script type="module" src="reference-panel.mjs"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -27,6 +28,7 @@
   <div class="hero-inner">
     <h1>Model mod ZIP builder</h1>
     <p>Pick an item by name, attach a GLB, and download a companion mod folder for <code>LocalMods</code>. Your GLB stays in your browser.</p>
+    <div class="actions"><a href="#bounds">Download item bounds</a><a href="characters.html">Open Character Builder</a></div>
   </div>
 </div>
 <div class="layout">
@@ -35,6 +37,8 @@
     <ul>
       <li><a href="#examples">Try an example</a></li>
       <li><a href="#build">Build a ZIP</a></li>
+      <li><a href="#bounds">Modeling reference</a></li>
+      <li><a href="characters.html">Character Builder</a></li>
       <li><a href="#xml-examples">XML examples</a></li>
       <li><a href="#placement">Prop placement</a></li>
       <li><a href="#scope">Supported targets</a></li>
@@ -147,6 +151,30 @@
         <p id="status" role="status" aria-live="polite"></p>
       </form>
       <noscript><p>Enable JavaScript to build a ZIP, or use the <a href="../files/#model-starter">starter download</a>.</p></noscript>
+    </section>
+    <section id="bounds">
+      <h2>Modeling reference</h2>
+      <p>Choose an item and model type above to get a metre-scale reference box with the sprite pivot marked. Import the GLB into Blender and model around it. The catalog uses vanilla Barotrauma 1.15.33.2 defaults.</p>
+      <p id="bounds-catalog-error" hidden>The catalog could not load. Manual dimensions are available.</p>
+      <label class="builder-check"><input type="checkbox" id="bounds-source"> Enter dimensions manually</label>
+      <fieldset id="manual-bounds" class="reference-fields">
+        <legend>Bounds in metres</legend>
+        <div class="builder-fields">
+          <div class="builder-field"><label for="manual-w">Width (X)</label><input id="manual-w" type="number" step="any"></div>
+          <div class="builder-field"><label for="manual-h">Height (Y)</label><input id="manual-h" type="number" step="any"></div>
+          <div class="builder-field"><label for="manual-d">Depth (Z)</label><input id="manual-d" type="number" step="any"></div>
+          <div class="builder-field"><label for="manual-x">Minimum X</label><input id="manual-x" type="number" step="any" value="0"></div>
+          <div class="builder-field"><label for="manual-y">Minimum Y</label><input id="manual-y" type="number" step="any" value="0"></div>
+          <div class="builder-field"><label for="manual-z">Minimum Z</label><input id="manual-z" type="number" step="any" value="0"></div>
+        </div>
+        <p>The origin remains at zero. For a centered box that is 0.4 m wide, use a minimum X of −0.2 m.</p>
+      </fieldset>
+      <div class="builder-field builder-fields" id="stock-depth" hidden>
+        <label for="guide-depth">Suggested prop depth (m)</label><input id="guide-depth" type="number" step="any" value="0.05">
+      </div>
+      <p id="bounds-details" role="status"></p>
+      <p id="bounds-note"></p>
+      <button class="cds--btn cds--btn--primary reference-action" id="download-bounds" type="button" disabled>Download bounds GLB</button>
     </section>
     <section id="xml-examples">
       <h2>XML examples</h2>

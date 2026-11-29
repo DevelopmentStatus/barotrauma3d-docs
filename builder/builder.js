@@ -1,4 +1,4 @@
-"use strict";
+import { readGlb, saveFile, xml, xmlHeader } from "./model-tools.mjs";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("builder");
@@ -25,12 +25,15 @@ function updateResults() {
     results.add(new Option(name === id ? id : `${name} (${id})`, id));
   }
   if (matches.some(([id]) => id === previous)) results.value = previous;
-  catalogStatus.textContent = `${matches.length} of ${catalog.length} vanilla items · Barotrauma ${gameVersion}`;
+  catalogStatus.textContent = `${matches.length} of ${catalog.length} vanilla items Â· Barotrauma ${gameVersion}`;
 }
 
 search.addEventListener("input", updateResults);
 results.addEventListener("change", () => {
-  if (results.value) identifier.value = results.value;
+  if (results.value) {
+    identifier.value = results.value;
+    identifier.dispatchEvent(new Event("input"));
+  }
 });
 
 fetch("items.json")
@@ -90,33 +93,12 @@ for (const button of document.querySelectorAll("[data-example]")) {
     }
     if (node && Array.from(meshPicker.options).some((option) => option.value === node)) meshPicker.value = node;
     updateOptions();
+    identifier.dispatchEvent(new Event("input"));
     const asset = model.files[0];
     byId("example-status").textContent = asset
       ? `Loaded ${name}. Your selected file (${asset.name}) is still attached.`
       : `Loaded ${name}. Attach a GLB or download the template.`;
   });
-}
-
-function readGlb(bytes) {
-  const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (bytes.length < 28 || header.getUint32(0, true) !== 0x46546c67 ||
-      header.getUint32(4, true) !== 2 || header.getUint32(8, true) !== bytes.length ||
-      header.getUint32(16, true) !== 0x4e4f534a) {
-    throw new Error("Choose a binary glTF 2.0 (.glb) file.");
-  }
-  const jsonEnd = 20 + header.getUint32(12, true);
-  if (jsonEnd + 8 > bytes.length || header.getUint32(jsonEnd + 4, true) !== 0x004e4942 ||
-      jsonEnd + 8 + header.getUint32(jsonEnd, true) !== bytes.length) {
-    throw new Error("Export a GLB with embedded geometry and textures.");
-  }
-  const data = JSON.parse(new TextDecoder().decode(bytes.subarray(20, jsonEnd)));
-  if (data.buffers?.length !== 1 || data.buffers[0].uri ||
-      data.images?.some((image) => image.uri || image.bufferView === undefined)) {
-    throw new Error("Export the GLB with all geometry and textures embedded.");
-  }
-  const meshNodes = (data.nodes || []).filter((node) => data.meshes?.[node.mesh]?.primitives?.length);
-  if (!meshNodes.length) throw new Error("The GLB contains no mesh nodes.");
-  return { bytes, data, meshNodes };
 }
 
 model.addEventListener("change", async () => {
@@ -125,7 +107,7 @@ model.addEventListener("change", async () => {
   reading = !!file;
   byId("download").disabled = reading;
   model.setCustomValidity("");
-  showStatus(file ? "Reading GLB…" : "");
+  showStatus(file ? "Reading GLBâ€¦" : "");
   try {
     if (file) {
       const asset = readGlb(new Uint8Array(await file.arrayBuffer()));
@@ -148,10 +130,7 @@ model.addEventListener("change", async () => {
   }
 });
 
-const xml = (value) => value.replace(/[&<>"']/g, (character) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[character]));
 const manifestPath = "Barotrauma3D/Barotrauma3D.xml";
-const xmlHeader = '<?xml version="1.0" encoding="utf-8"?>';
 
 function buildFiles(id, modName) {
   const prop = kind.value === "prop";
@@ -234,12 +213,7 @@ form.addEventListener("submit", (event) => {
     const files = buildFiles(id, modName);
     const entries = Object.fromEntries(Object.entries(files).map(([path, bytes]) => [`${folder}/${path}`, bytes]));
     const archive = window.fflate.zipSync(entries, { level: 0 });
-    const download = document.createElement("a");
-    const url = URL.createObjectURL(new Blob([archive], { type: "application/zip" }));
-    download.href = url;
-    download.download = `${folder}.zip`;
-    download.click();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    saveFile(`${folder}.zip`, archive, "application/zip");
     showStatus(glb ? "ZIP created. Extract its folder into LocalMods." : "Template created. Add your GLB at the path in the README before enabling the mod.");
   } catch (error) {
     showStatus(error.message, true);

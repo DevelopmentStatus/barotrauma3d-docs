@@ -211,6 +211,7 @@ api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "My
 
 <section id="models">
   <h2>Making the models</h2>
+  <p>Download metre-scale <a href="builder/#bounds">item and prop bounds</a> or use the <a href="builder/characters.html">Character Builder</a> for an editable armature, limb bounds, and a companion ZIP.</p>
   <p>All models are binary glTF (<code>.glb</code>) with their textures embedded. In Blender, Z is up and the front faces −Y. The glTF exporter converts to Y up. The <a href="files/b3d_export.py">b3d_export.py</a> script exports the selection in the right shape and checks for the mistakes the renderer would refuse.</p>
   <table>
     <thead><tr><th>Kind</th><th>How to build it</th></tr></thead>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barotrauma 3D Character Builder</title>
+<link rel="stylesheet" href="../vendor/carbon/carbon.css?v=11.121.0">
+<link rel="stylesheet" href="../style.css?v=builder-v1">
+<link rel="stylesheet" href="builder.css?v=references-v1">
+<script defer src="../vendor/fflate/fflate.js"></script>
+<script type="module" src="characters.mjs"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="top cds--header cds--g100">
+  <a class="cds--header__name" href="../">Barotrauma 3D Modding</a>
+  <nav class="cds--header__nav" aria-label="Site"><ul class="cds--header__menu-bar">
+    <li><a class="cds--header__menu-item" href="../">Guide</a></li>
+    <li><a class="cds--header__menu-item" href="../api.html">C# API</a></li>
+    <li><a class="cds--header__menu-item" href="../files/">Downloads</a></li>
+    <li><a class="cds--header__menu-item" href="./" aria-current="true">ZIP builder</a></li>
+  </ul></nav>
+</header>
+<div class="hero"><div class="hero-inner">
+  <h1>Character Builder</h1>
+  <p>Build around a reference rig, then package a human body, wearable, cosmetic, or creature GLB for Barotrauma 3D.</p>
+  <div class="actions"><a href="./#bounds">Item and prop bounds</a></div>
+</div></div>
+<div class="layout">
+  <aside class="toc" aria-label="On this page">
+    <p>On this page</p><ul><li><a href="#build">Build a character ZIP</a></li><li><a href="#rig">How the rig works</a></li></ul>
+  </aside>
+  <main id="main-content" tabindex="-1">
+    <section id="build">
+      <h2>Build a character ZIP</h2>
+      <form id="builder">
+        <div class="builder-fields">
+          <div class="builder-field"><label for="target">Model type</label>
+            <select id="target"><option value="body">Human body</option><option value="Outfit">Outfit</option>
+              <option value="Headgear">Headgear</option><option value="Hair">Hair</option><option value="Beard">Beard</option>
+              <option value="FaceAttachment">Face attachment</option><option value="creature">Creature</option></select>
+          </div>
+          <div class="builder-field" id="rig-field"><label for="rig-select">Human body rig</label>
+            <select id="rig-select"><option>Male</option><option>Female</option></select>
+          </div>
+          <div class="builder-field" id="wearable-field" hidden><label for="wearable">Worn item identifier</label>
+            <input id="wearable" list="wearable-names" placeholder="Example: captainclothes" spellcheck="false">
+            <datalist id="wearable-names"></datalist>
+            <span>Use the identifier of the item worn in the game.</span>
+          </div>
+          <div class="builder-field" id="slot-field" hidden><label for="slot">Sprite-sheet slot (X,Y)</label>
+            <input id="slot" list="slot-list" value="0,0" placeholder="0,0" spellcheck="false">
+            <datalist id="slot-list"></datalist>
+            <span>Use zero-based column and row. The exported mesh needs the same <code>sheet_index</code>.</span>
+          </div>
+          <div class="builder-field" id="species-field" hidden><label for="species">Creature species</label>
+            <input id="species" list="species-list" value="crawler" spellcheck="false">
+            <datalist id="species-list"></datalist>
+            <span>Choose a vanilla species or type a custom species with an existing rigged GLB.</span>
+          </div>
+          <div class="builder-field"><label for="mod-name">Package name</label><input id="mod-name" maxlength="100" placeholder="Defaults to the selected target + 3D"></div>
+          <div class="builder-field"><label for="character-glb">Your rigged GLB</label>
+            <input id="character-glb" type="file" accept=".glb,model/gltf-binary">
+            <span>Attach the finished model for an installable ZIP. Leave this empty for a modeling template.</span>
+          </div>
+        </div>
+        <p id="target-details" class="character-target" aria-live="polite"></p>
+        <div class="character-actions">
+          <button class="cds--btn cds--btn--primary" type="submit">Download companion ZIP</button>
+          <button class="cds--btn cds--btn--tertiary" type="button" id="char-bounds" disabled>Download reference GLB</button>
+          <button class="cds--btn cds--btn--tertiary" type="button" id="char-rig" disabled>Download Blender rig template</button>
+        </div>
+        <p id="status" role="status"></p>
+      </form>
+      <noscript><p>Enable JavaScript to generate character downloads.</p></noscript>
+    </section>
+    <section id="rig">
+      <h2>How the rig works</h2>
+      <p>Barotrauma builds a physics ragdoll from limb and joint definitions. Its animation controller moves those limbs during play. Barotrauma 3D reads the live limb poses and uses them to skin your GLB, including when a character falls or loses a limb.</p>
+      <ul>
+        <li><strong>Human bodies.</strong> Use the 15 named human bones and their rest pivots. Each body mesh needs its limb name and the template’s body-centre and pixel-scale properties. A head with its own single-tile texture can omit the optional <code>sprite_rect</code> atlas offset.</li>
+        <li><strong>Outfits and headgear.</strong> Fit the model over the chosen body guide and weight it to the same armature. Wearable meshes identify their limb with <code>rig_limb</code>. Export custom properties for wearable hide flags where needed.</li>
+        <li><strong>Hair, beard, and face attachments.</strong> Fit the piece to the head, weight it to <code>Head</code>, and export the selected <code>sheet_index</code> as a mesh node property.</li>
+        <li><strong>Creatures.</strong> Name joints <code>L&lt;id&gt;_&lt;Name&gt;</code> using the ragdoll limb ID. The renderer uses <code>rig_limb</code>, <code>limb_id</code>, <code>centre_m</code>, and <code>px_to_m</code> from the mesh nodes. Some creatures have several limbs of the same type.</li>
+      </ul>
+      <p>Import the reference GLB to measure the fit. For an editable armature, unzip the Blender rig template, open <code>BuildRig.py</code> in Blender’s Text Editor, and run it. The generated mesh objects are modeling guides with matching vertex groups and metadata. Edit or replace the guides, apply mesh transforms, and export your meshes and armature as a rest-pose GLB with skinning, embedded textures, and Custom Properties enabled.</p>
+      <p>A reference from ragdoll rectangles represents the default sprite extents and joint anchors. Set the finished creature’s thickness to suit its design. Character GLBs use +X forward and +Y up after Blender export.</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>

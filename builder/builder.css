@@ -28,16 +28,18 @@
   font-size: .875rem;
   font-weight: 400;
 }
-#builder fieldset {
+#builder fieldset, .reference-fields {
   margin: 1.5rem 0;
   padding: 1rem;
   border: 1px solid var(--cds-border-subtle);
 }
-#builder legend { padding-inline: .5rem; font-size: 1.125rem; }
+#builder legend, .reference-fields legend { padding-inline: .5rem; font-size: 1.125rem; }
 .builder-fields .builder-help { grid-column: 1 / -1; margin: -.375rem 0 0; }
 .builder-check { display: flex; align-items: center; gap: .5rem; font-size: .875rem; }
-.builder-fields [hidden], #builder [hidden] { display: none; }
-#builder button { margin-top: 1.5rem; min-height: 3rem; padding-inline: 1rem 2rem; }
+.builder-fields [hidden], #builder [hidden], .reference-fields[hidden], #stock-depth[hidden] { display: none; }
+#builder button, button.reference-action { margin-top: 1rem; min-height: 3rem; padding-inline: 1rem 2rem; }
+#bounds .builder-check, #bounds-details, #stock-depth { margin-block: 1rem; }
+.reference-fields p { margin-top: .75rem; }
 #builder #status { margin-top: .75rem; }
 #builder #status[data-error] { color: var(--cds-support-error); }
 .builder-examples {
@@ -67,3 +69,5 @@
 .builder-examples button:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: 2px; }
 .builder-examples button:disabled { color: var(--cds-text-disabled); cursor: default; }
 #example-status { margin: .5rem 0 0; }
+.character-target { margin-top: 1rem; font: .875rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.character-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
