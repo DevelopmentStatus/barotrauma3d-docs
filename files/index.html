@@ -5,24 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Barotrauma 3D Downloads</title>
 <meta name="description" content="Blender export script and example files for Barotrauma 3D extension mods.">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../vendor/carbon/carbon.css?v=11.121.0">
+<link rel="stylesheet" href="../style.css?v=carbon-v1">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="../">Barotrauma <span>3D</span> Modding</a>
-  <nav>
-    <a href="../">Guide</a>
-    <a href="../api.html">C# API</a>
-    <a href="./" aria-current="page">Downloads</a>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="top cds--header cds--g100">
+  <a class="cds--header__name" href="../">Barotrauma 3D Modding</a>
+  <nav class="cds--header__nav" aria-label="Site">
+    <ul class="cds--header__menu-bar">
+      <li><a class="cds--header__menu-item" href="../">Guide</a></li>
+      <li><a class="cds--header__menu-item" href="../api.html">C# API</a></li>
+      <li><a class="cds--header__menu-item" href="./" aria-current="page">Downloads</a></li>
+    </ul>
   </nav>
 </header>
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Downloads</h1>
+    <p>Get a complete LocalMods starter package, a Blender exporter, and the XML templates.</p>
+  </div>
+</div>
 <div class="layout">
-<aside class="toc"></aside>
-<main>
-<section class="c-amber">
-  <h1>Downloads</h1>
+<aside class="toc" aria-label="On this page">
+  <p>On this page</p>
+  <ul>
+    <li><a href="#model-starter">Model starter</a></li>
+    <li><a href="#template-files">Templates and tools</a></li>
+    <li><a href="#burger">Burger pet food</a></li>
+  </ul>
+</aside>
+<main id="main-content" tabindex="-1">
+<section>
   <h2 id="model-starter">Ready-to-install model starter</h2>
-  <p><a href="ModelStarter.zip" download><strong>Download ModelStarter.zip</strong></a></p>
+  <p><a class="cds--btn cds--btn--primary" href="ModelStarter.zip" download>Download ModelStarter.zip</a></p>
   <p>Extract the ZIP and drag the <strong>Barotrauma 3D Model Starter</strong> folder into the game's <code>LocalMods</code> folder. Enable it alongside <strong>Barotrauma 3D 0.1.3 or later</strong>, then enter a 3D round.</p>
   <ul>
     <li><strong>Female hair.</strong> An alternate hairstyle for sprite-sheet slot <code>0,0</code>.</li>
@@ -31,8 +47,9 @@
     <li><strong>Welding tool.</strong> A GLB found by its folder and filename, with a scale adjustment.</li>
   </ul>
   <p>The ZIP includes all four models, the required dependency, and a README that shows which files to edit when you swap in your own GLBs.</p>
+</section>
+<section>
   <h2 id="template-files">Template files and tools</h2>
-  <p class="lead">Right-click a file and choose Save link as.</p>
   <table>
     <thead><tr><th>File</th><th>What it is</th></tr></thead>
     <tbody>
@@ -45,6 +62,8 @@
     </tbody>
   </table>
   <p>The example items expect two GLBs of your own: <code>Barotrauma3D/Models/ExampleCrate.glb</code> and <code>Barotrauma3D/Models/Items/b3dexample_conventioncrate/b3dexample_conventioncrate.glb</code>. See the <a href="../#example">example mod</a> section of the guide.</p>
+</section>
+<section>
   <h2 id="burger">Ready-made example: burger pet food</h2>
   <p><a href="BurgerPetFood.zip">BurgerPetFood.zip</a> (3 MB) is a complete mod that draws the vanilla pet food item as a 3D burger. Unzip it into <code>LocalMods</code> and enable it next to Barotrauma 3D. In a round, <code>spawnitem food cursor</code> drops one.</p>
   <p>It is one manifest line, because pet food is a vanilla item and can't carry <code>b3d_*</code> attributes:</p>
