@@ -20,7 +20,7 @@
 <div class="hero">
   <div class="hero-inner">
     <h1>Extending Barotrauma 3D</h1>
-    <p>Your mod can add 3D models, or replace Barotrauma 3D's own, without touching its files. Your mod and Barotrauma 3D stay separate packages. The player enables both, and Barotrauma 3D finds your files when a round starts.</p>
+    <p>Export your own GLBs, add them to a companion mod, and publish it to Steam Workshop. Players enable your mod alongside Barotrauma 3D.</p>
     <div class="tags"><span>Barotrauma 1.15</span><span>glTF / GLB models</span><span>XML or C#</span></div>
   </div>
 </div>
@@ -29,6 +29,7 @@
 <aside class="toc">
   <p>On this page</p>
   <ul>
+    <li><a href="#workshop">Make and publish a model mod</a></li>
     <li><a href="#overview">Overview</a></li>
     <li><a href="#basics">Barotrauma modding basics</a></li>
     <li><a href="#load-order">Load order</a></li>
@@ -45,6 +46,23 @@
 </aside>
 
 <main>
+<section id="workshop" class="c-teal">
+  <h2>Make and publish a model mod</h2>
+  <div class="note warn"><p>Companion mods require Barotrauma 3D <strong>0.1.3 or later</strong>. Version 0.1.2 does not load companion models. Check the version of the <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3847199015">Barotrauma 3D Workshop item</a> before publishing your mod.</p></div>
+  <ol>
+    <li>Create <code>LocalMods/My Model Mod/</code> in your Barotrauma installation. Save the <a href="files/WorkshopFilelist.xml" download="filelist.xml">Workshop filelist template</a> there as <code>filelist.xml</code> and set its package name.</li>
+    <li>Export your model as a <a href="#models">GLB with embedded textures</a>. For the template's example, save it as <code>Barotrauma3D/Models/Items/food/food.glb</code> to replace the vanilla pet-food model. For other targets, follow the <a href="#folders">model paths</a> or use a <a href="#manifest">manifest</a>.</li>
+    <li>Keep the required <code>Dependency</code> in <code>filelist.xml</code>. Update its <code>Other</code> entries to match your files. Add one <code>Other</code> entry per GLB and one for <code>Barotrauma3D/Barotrauma3D.xml</code> if you use a manifest. Use normal content types such as <code>Item</code> for any game XML you add.</li>
+    <li>Enable both packages under <strong>Mods</strong> and start a round in 3D. For the example, type <code>spawnitem food cursor</code> in the F3 console. Use <code>b3d extensions</code> to check that your package is discovered and <code>b3d reload</code> to refresh model edits.</li>
+    <li>In Barotrauma, open <strong>Mods → Publish</strong>, select your local package, enter a description and preview image, then publish. On your Steam Workshop item, add Barotrauma 3D as a <strong>Required Item</strong> so subscribers can find it. Test the subscribed copy with the local copy disabled. See the <a href="https://regalis11.github.io/BaroModDoc/Intro/Publishing.html">official publishing guide</a>.</li>
+  </ol>
+<pre data-lang="xml"><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;contentpackage name="My Model Mod" corepackage="false" modversion="1.0.0" gameversion="1.15.33.2"&gt;
+  &lt;Dependency identifier="barotrauma3d" names="Barotrauma 3D" ids="3847199015" isoptional="false" /&gt;
+  &lt;Other file="%ModDir%/Barotrauma3D/Models/Items/food/food.glb" /&gt;
+&lt;/contentpackage&gt;</code></pre>
+</section>
+
 <section id="overview">
   <h2>Four ways to hook in</h2>
   <div class="cards">
@@ -91,15 +109,18 @@
   <span class="dir">Barotrauma3D/</span>
     <span class="dir">Models/</span>
       <span class="dir">Items/</span>&lt;identifier&gt;/<span class="file">&lt;identifier&gt;.glb</span>          <span class="note">held and placed items</span>
-      <span class="dir">Props/</span><span class="file">&lt;AnyName&gt;.glb</span>                          <span class="note">prop pieces (doors, cabinets, machines...)</span>
-      <span class="dir">Characters/</span><span class="file">Human_Male.glb</span>                    <span class="note">bodies, hair, beards (replaces the stock ones)</span>
+      <span class="dir">Props/Storage/</span><span class="file">SteelCabinet.glb</span>                  <span class="note">individual prop, matched by the GLB node name</span>
+      <span class="dir">Props/</span><span class="file">MyProps.glb</span>                            <span class="note">one or more prop pieces in a single GLB</span>
+      <span class="dir">Characters/</span><span class="file">Human_Male.glb</span>                    <span class="note">also Human_Female.glb</span>
+      <span class="dir">Characters/Hair_Female/</span><span class="file">0_0.glb</span>                  <span class="note">one cosmetic sprite-sheet slot</span>
       <span class="dir">Characters/Outfits/</span><span class="file">Outfit_&lt;item&gt;_Male.glb</span>    <span class="note">and _Female.glb: worn clothing</span>
       <span class="dir">Characters/Headgear/</span><span class="file">Headgear_&lt;item&gt;_Male.glb</span> <span class="note">and _Female.glb: helmets and hats</span>
       <span class="dir">Characters/Creatures/</span>&lt;Species&gt;/<span class="file">&lt;Species&gt;.glb</span> <span class="note">plus optional &lt;Species&gt;_LOD1..3.glb</span></code></pre>
-  <p>A file with the same name as one of Barotrauma 3D's replaces it. A new identifier just adds a model. The files don't need to be listed in <code>filelist.xml</code>.</p>
+  <p>See the <a href="files/ModelPaths.txt">stock GLB path list</a> for individual prop pieces, cosmetic slots, and the paths for items, bodies, outfits, headgear and creatures. Inside your package, put these paths under <code>Barotrauma3D/Models/</code> and list your files as <code>Other</code> in <code>filelist.xml</code>.</p>
+  <p>Items and creatures use their game identifier or species. Outfits and headgear use their item identifier and the character's sex. To replace one cosmetic, use <code>Characters/&lt;Type&gt;_&lt;Sex&gt;/&lt;x&gt;_&lt;y&gt;.glb</code>, where type is <code>Hair</code>, <code>Beard</code> or <code>FaceAttachment</code>. Export the mesh node with a matching <code>sheet_index</code> custom property, for example <code>[0,0]</code> for <code>0_0.glb</code>. Include any creature LODs next to the base model with the matching species name, for example <code>Crawler_LOD1.glb</code>.</p>
 
   <h3>Prop pieces</h3>
-  <p>Prop pieces are the mesh objects inside a Props GLB, addressed by object name. A Props GLB can hold any number of pieces. A piece from your mod is used for an item when:</p>
+  <p>Prop pieces are mesh nodes inside a GLB anywhere under <code>Props/</code>. The renderer uses the exported node name. For example, export a node named <code>SteelCabinet</code> in <code>Props/Storage/SteelCabinet.glb</code> to replace that stock piece. Use a unique node name for each new piece. A piece from your mod is used for an item when:</p>
   <ul>
     <li>you map it with <code>b3d_prop</code>, a manifest <code>&lt;Prop&gt;</code>, or the API, or</li>
     <li>the piece is named exactly after the item identifier (<code>mycabinet</code> for the item <code>mycabinet</code>), or</li>
@@ -130,7 +151,7 @@
 
 <section id="manifest" class="c-coral">
   <h2>3. Manifest <span class="route-badge">XML</span></h2>
-  <p>An optional file, <code>Barotrauma3D/Barotrauma3D.xml</code>, for things you can't do with attributes. It is not a game content file, so don't list it in <code>filelist.xml</code>.</p>
+  <p>An optional file, <code>Barotrauma3D/Barotrauma3D.xml</code>, for mapping models to existing items or creatures. List it as <code>Other</code> in <code>filelist.xml</code> for Workshop distribution.</p>
 <pre data-lang="xml"><code class="language-xml">&lt;Barotrauma3D version="1"&gt;
   &lt;!-- Replace a vanilla item's model --&gt;
   &lt;Item identifier="crowbar" model="Barotrauma3D/Models/MyCrowbar.glb" scale="1" offset="0,0,0" sprite="false" /&gt;
@@ -170,9 +191,9 @@ api?.GetMethod("SetItemModel")?.Invoke(null, ["myitem", Path.Combine(modDir, "My
 
 <section id="dependency" class="c-kelp">
   <h2>Depending on Barotrauma 3D</h2>
-  <p>None of the routes above need a dependency: without Barotrauma 3D your mod still loads, and its extra files are ignored. If your mod is only 3D models and does nothing on its own, declare a <a href="https://regalis11.github.io/BaroModDoc/Intro/ContentPackageDependencies.html">dependency</a> in <code>filelist.xml</code>. The game then asks players to enable Barotrauma 3D:</p>
+  <p>For a companion model mod, declare a <a href="https://regalis11.github.io/BaroModDoc/Intro/ContentPackageDependencies.html">required dependency</a> in <code>filelist.xml</code>. Barotrauma requires the dependency to be enabled before it can enable your package.</p>
 <pre data-lang="xml"><code class="language-xml">&lt;contentpackage name="My 3D Crates" modversion="1.0.0" corepackage="false"&gt;
-  &lt;Dependency identifier="barotrauma3d" names="Barotrauma 3D" isoptional="false" /&gt;
+  &lt;Dependency identifier="barotrauma3d" names="Barotrauma 3D" ids="3847199015" isoptional="false" /&gt;
 &lt;/contentpackage&gt;</code></pre>
   <div class="note tip"><p><strong>Tip:</strong> leave out <code>order</code>. Barotrauma 3D's place in the list doesn't change which models win.</p></div>
 </section>
